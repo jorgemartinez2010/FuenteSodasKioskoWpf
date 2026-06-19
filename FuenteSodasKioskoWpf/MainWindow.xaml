@@ -1,0 +1,16 @@
+<Window x:Class="FuenteSodasKioskoWpf.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Kiosko Fuente de Sodas"
+        Height="960" Width="540"
+        WindowState="Maximized"
+        WindowStyle="None"
+        Background="{StaticResource FondoBrush}"
+        FontFamily="Segoe UI">
+    <Grid>
+        <!-- Vista actual (se mapea por DataTemplate según el ViewModel).
+             La esquina oculta de salida de administrador vive en WelcomeView,
+             para no estorbar los botones de las demás pantallas. -->
+        <ContentControl Content="{Binding CurrentView}" />
+    </Grid>
+</Window>

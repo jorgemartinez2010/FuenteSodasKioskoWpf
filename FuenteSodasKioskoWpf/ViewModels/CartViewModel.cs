@@ -1,0 +1,54 @@
+using System.Collections.ObjectModel;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using FuenteSodasKioskoWpf.Models;
+using FuenteSodasKioskoWpf.Services;
+
+namespace FuenteSodasKioskoWpf.ViewModels;
+
+public partial class CartViewModel : BaseViewModel
+{
+    private readonly CartService _carrito;
+    private readonly NavigationService _nav;
+
+    public ObservableCollection<LineaPedido> Lineas => _carrito.Lineas;
+
+    public string TotalTexto => _carrito.Total.ToString("C2");
+    public bool HayItems => _carrito.TotalPiezas > 0;
+
+    public CartViewModel(CartService carrito, NavigationService nav)
+    {
+        _carrito = carrito;
+        _nav = nav;
+        _carrito.CarritoCambiado += () =>
+        {
+            OnPropertyChanged(nameof(TotalTexto));
+            OnPropertyChanged(nameof(HayItems));
+        };
+    }
+
+    [RelayCommand] private void Mas(LineaPedido l) => _carrito.CambiarCantidad(l, +1);
+    [RelayCommand] private void Menos(LineaPedido l) {
+        _carrito.CambiarCantidad(l, -1);
+        if (l.Cantidad < 1)
+            Quitar(l);
+
+        if (!HayItems)
+            Cerrar();
+    }
+    [RelayCommand]
+    private void Quitar(LineaPedido l)
+    {
+        _carrito.Quitar(l);
+        if (!HayItems)
+            Cerrar();
+    }
+    [RelayCommand] private void Cerrar() { if (Origen is not null) _nav.Mostrar(Origen); }
+
+    [RelayCommand]
+    private void HacerPedido()
+    {
+        if (!HayItems) return;
+        _nav.NavegarNuevo<PayViewModel>(vm => vm.Origen = Origen);
+    }
+}

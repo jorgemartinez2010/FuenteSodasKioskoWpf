@@ -1,0 +1,59 @@
+<UserControl x:Class="FuenteSodasKioskoWpf.Views.WelcomeView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:FuenteSodasKioskoWpf.ViewModels"
+             d:DataContext="{d:DesignInstance Type=vm:WelcomeViewModel}"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d">
+
+    <!--<Grid Background="{StaticResource FondoBrush}">-->
+    <Grid>
+        <Grid.Background>
+            <Binding Path="Background" />
+        </Grid.Background>
+        
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="1" VerticalAlignment="Center" HorizontalAlignment="Center">
+            <Image Source="{Binding LogoPath}" Stretch="Uniform" Width="200" />
+            <!--<TextBlock Text="{Binding Marca.NombreNegocio}" HorizontalAlignment="Center"
+                       FontSize="44" FontWeight="Bold" Foreground="{StaticResource PrimarioBrush}" />-->
+            <TextBlock Text="{Binding Marca.TituloBienvenida}" HorizontalAlignment="Center" Margin="0,12,0,0"
+                       FontSize="26" FontWeight="Bold" Foreground="{StaticResource PrimarioOscuroBrush}" />
+            <TextBlock Text="{Binding Marca.SubtituloBienvenida}" HorizontalAlignment="Center" Margin="0,6,0,0"
+                       FontSize="15" FontStyle="Italic" Foreground="{StaticResource AcentoBrush}" />
+
+            <ItemsControl ItemsSource="{Binding Categorias}" Margin="0,0,0,0">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <WrapPanel HorizontalAlignment="Center" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Button Content="{Binding BDescripcion}" Style="{StaticResource BotonPrimario}"
+                                MinWidth="160" Margin="10"
+                                Command="{Binding DataContext.SeleccionarCategoriaCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                CommandParameter="{Binding}" />
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+
+        <!--<TextBlock Grid.Row="2" Text="{Binding Marca.SloganPie}"
+                   HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,24"
+                   FontSize="22" FontWeight="Bold" FontStyle="Italic" Foreground="{StaticResource PrimarioBrush}" />-->
+
+        <!-- Esquina OCULTA de salida de administrador (5 toques + PIN).
+             Solo en la bienvenida, en la esquina superior izquierda (zona vacía). -->
+        <Border Grid.Row="0" Width="90" Height="90"
+                HorizontalAlignment="Left" VerticalAlignment="Top"
+                Background="Transparent"
+                MouseLeftButtonDown="EsquinaOculta_Click" />
+    </Grid>
+</UserControl>
