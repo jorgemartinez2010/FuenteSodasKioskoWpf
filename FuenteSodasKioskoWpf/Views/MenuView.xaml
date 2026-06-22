@@ -93,7 +93,9 @@
             <!-- Subcategorías VERTICAL con imagen -->
             <Border Grid.Column="0" Background="White" BorderBrush="{StaticResource BordeBrush}"
                     BorderThickness="1" CornerRadius="12" Padding="6" Margin="0,0,10,0">
-                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" PanningMode="VerticalOnly">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" PanningMode="VerticalOnly"
+                    PanningDeceleration="0.001"
+                    IsManipulationEnabled="True">
                     <ItemsControl ItemsSource="{Binding Subcategorias}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>

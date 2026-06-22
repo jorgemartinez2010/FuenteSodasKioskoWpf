@@ -26,10 +26,13 @@ public partial class ProductoItemViewModel : ObservableObject
         Producto = producto;
         _imagenes = imagenes;
 
-        // ✅ Carga sincrónica primero (solo local, instantáneo)
-        _imagen = imagenes.ImagenProducto(producto.upc);
-    }
+        _ = InicializarAsync(producto);
 
+    }
+    private async Task InicializarAsync(Product producto)
+    {
+        Imagen = await _imagenes.ImagenProductoAsync(producto.upc);
+    }
     /// <summary>
     /// Llamar este método desde el ViewModel padre después de crear la lista.
     /// Si la imagen ya estaba en disco, no hace nada extra.

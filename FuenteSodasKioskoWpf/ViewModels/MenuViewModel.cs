@@ -102,7 +102,9 @@ public partial class MenuViewModel : BaseViewModel
     {
         if (sub is null) return;
 
-        _ctsImagenes?.CancelAsync();
+        if (_ctsImagenes != null)
+            await _ctsImagenes.CancelAsync();
+
         _ctsImagenes = new CancellationTokenSource();
         var token = _ctsImagenes.Token;
 
@@ -189,43 +191,19 @@ public partial class MenuViewModel : BaseViewModel
             System.Diagnostics.Debug.WriteLine("[ImageService] Descarga productos cancelada.");
         }
     }
+
     [RelayCommand]
     private async Task SeleccionarCategoriaAsync(POSCodeMenuButton categoria)
     {
         if (categoria is null || categoria.BTransKey == CategoriaTransKey) return;
         await CargarCategoriaAsync(categoria.BTransKey);
     }
-    //private bool PuedeAgregar(ProductoItemViewModel item) => item?.Cantidad >= 1;
 
     [RelayCommand]
-    //[RelayCommand(CanExecute = nameof(PuedeAgregar))]
     private async Task AgregarAsync(ProductoItemViewModel item)
     {
         if (item is null) return;
-        //if (item.Cantidad < 1)
-        //{
-        //    MessageBox.Show(
-        //        "Selecciona al menos 1 unidad antes de agregar.",
-        //        "Cantidad requerida",
-        //        MessageBoxButton.OK,
-        //        MessageBoxImage.Warning);
-        //    return;
-        //}
 
-        var grupos = await _repo.GetMenuModifiers(CategoriaTransKey);
-
-        //if (grupos.Data.Headers.Count > 0)
-        //{
-        //    _nav.NavegarNuevo<CustomizeViewModel>(vm =>
-        //    {
-        //        vm.Trigger = CategoriaTransKey;
-        //        vm.Upc = item.Producto.upc;
-        //        vm.Cantidad = item.Cantidad;
-        //        vm.Origen = this;
-        //    });
-        //    item.Cantidad = 0;
-        //    return;
-        //}
         _nav.NavegarNuevo<CustomizeViewModel>(vm =>
         {
             vm.Trigger = CategoriaTransKey;
@@ -234,17 +212,6 @@ public partial class MenuViewModel : BaseViewModel
             vm.Origen = this;
         });
         item.Cantidad = 0;
-        //return;
-        //int cantidad = item.Cantidad > 0 ? item.Cantidad : 1;
-        //_carrito.Agregar(new LineaPedido
-        //{
-        //    Upc = item.Producto.upc,
-        //    Descripcion = item.Producto.BDescripcion,
-        //    PrecioBase = item.Producto.normal_price,
-        //    Cantidad = cantidad,
-        //    Imagen = item.Imagen
-        //});
-        //item.Cantidad = 0;
     }
     [RelayCommand]
     private async Task AgregarUnoDirecto(ProductoItemViewModel item)
@@ -253,32 +220,15 @@ public partial class MenuViewModel : BaseViewModel
 
         item.Cantidad = 1;
 
-        var grupos = await _repo.GetMenuModifiers(CategoriaTransKey);
-
-        if (grupos.Data.Headers.Count > 0)
+        _nav.NavegarNuevo<CustomizeViewModel>(vm =>
         {
-            //Verificar si se puede agregar en uno y uno dependiendo la cantidad
-            _nav.NavegarNuevo<CustomizeViewModel>(vm =>
-            {
-                vm.Trigger = CategoriaTransKey;
-                vm.Upc = item.Producto.upc;
-                vm.Cantidad = item.Cantidad;
-                vm.Origen = this;
-            });
-            item.Cantidad = 0;
-            return;
-        }
-
-        int cantidad = item.Cantidad > 0 ? item.Cantidad : 1;
-        _carrito.Agregar(new LineaPedido
-        {
-            Upc = item.Producto.upc,
-            Descripcion = item.Producto.BDescripcion,
-            PrecioBase = item.Producto.normal_price,
-            Cantidad = cantidad,
-            Imagen = item.Imagen
+            vm.Trigger = CategoriaTransKey;
+            vm.Upc = item.Producto.upc;
+            vm.Cantidad = item.Cantidad;
+            vm.Origen = this;
         });
         item.Cantidad = 0;
+
     }
     [RelayCommand] private void Mas(ProductoItemViewModel item) { if (item is not null) item.Cantidad++; }
     [RelayCommand] private void Menos(ProductoItemViewModel item) { if (item is not null && item.Cantidad > 0) item.Cantidad--; }

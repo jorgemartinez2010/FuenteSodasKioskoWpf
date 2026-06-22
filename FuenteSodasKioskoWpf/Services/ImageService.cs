@@ -84,27 +84,16 @@ public class ImageService
     // Async — disco primero, descarga si no existe o expiró
     private async Task<ImageSource?> ResolverAsync(string clave, bool esCaja)
     {
-        var sw = System.Diagnostics.Stopwatch.StartNew();
-
         foreach (var ext in new[] { ".png", ".jpg", ".jpeg", ".bmp" })
         {
             string ruta = Path.Combine(_carpeta, clave + ext);
             if (!File.Exists(ruta)) continue;
             if (ImagenExpirada(ruta)) { File.Delete(ruta); break; }
-
-            sw.Stop();
-            System.Diagnostics.Debug.WriteLine(
-                $"[Resolver] {clave} → local en {sw.ElapsedMilliseconds}ms");
-            return CargarBitmap(ruta);
+            return await Task.Run(() => CargarBitmap(ruta)).ConfigureAwait(false);
         }
-
-        sw.Stop();
-        System.Diagnostics.Debug.WriteLine(
-            $"[Resolver] {clave} → no local ({sw.ElapsedMilliseconds}ms) → descargando");
-
-        string? rutaDescargada = await DescargarImagenAsync(clave, esCaja);
+        string? rutaDescargada = await DescargarImagenAsync(clave, esCaja).ConfigureAwait(false);
         if (rutaDescargada == null) return null;
-        return CargarBitmap(rutaDescargada);
+        return await Task.Run(() => CargarBitmap(rutaDescargada)).ConfigureAwait(false);
     }
 
     private async Task<ImageSource?> ResolverSubcategoriaAsync(

@@ -27,9 +27,12 @@ public partial class SubcategoriaItemViewModel : ObservableObject
         _imagenes = imagenes;
 
         // Intento síncrono primero (solo local, sin red)
-        _imagen = imagenes.ImagenSubcategoria(subcategoria.BTransKey);
+        _ = InicializarAsync(Subcategoria);
     }
-
+    private async Task InicializarAsync(POSCodeMenuButton subcategoria)
+    {
+        Imagen = await _imagenes.ImagenProductoAsync(subcategoria.BTransKey);
+    }
     public async Task InicializarImagenAsync(bool esCaja = false)
     {
         System.Diagnostics.Debug.WriteLine(
