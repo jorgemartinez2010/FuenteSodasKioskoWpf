@@ -67,7 +67,7 @@
         </Grid>
 
         <!-- ===== CATEGORÍAS (píldoras) ===== -->
-        <ItemsControl Grid.Row="1" ItemsSource="{Binding Categorias}" HorizontalAlignment="Center" Margin="14,8,0,8">
+        <ItemsControl Grid.Row="1" ItemsSource="{Binding Categorias}" HorizontalAlignment="Center" Margin="14,6,14,6">
             <ItemsControl.ItemsPanel>
                 <ItemsPanelTemplate>
                     <StackPanel Orientation="Horizontal" />

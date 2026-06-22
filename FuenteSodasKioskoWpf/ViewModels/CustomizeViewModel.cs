@@ -13,12 +13,11 @@ namespace FuenteSodasKioskoWpf.ViewModels;
 public partial class CustomizeViewModel : BaseViewModel
 {
     private readonly IMenuRepository _repo;
-    private readonly ImageService _imageService;
     private readonly CartService _carrito;
     private readonly NavigationService _nav;
+    public Product Producto { get; set; }
 
     public string Trigger { get; set; } = string.Empty;
-    public string Upc { get; set; } = string.Empty;
 
     [ObservableProperty] private string _nombreProducto = string.Empty;
     [ObservableProperty] private string _precioTexto = string.Empty;
@@ -29,24 +28,23 @@ public partial class CustomizeViewModel : BaseViewModel
 
     public ObservableCollection<GrupoVM> Grupos { get; } = new();
 
-    public CustomizeViewModel(IMenuRepository repo, ImageService imageService, CartService carrito, NavigationService nav)
+    public CustomizeViewModel(IMenuRepository repo, CartService carrito, NavigationService nav)
     {
         _repo = repo;
-        _imageService = imageService;
         _carrito = carrito;
         _nav = nav;
     }
 
     public override async Task LoadAsync()
     {
-        var productos = await _repo.GetProducts(1, Trigger);
-        var producto = productos.Data.FirstOrDefault(p => p.upc == Upc);
-        if (producto is null) return;
+        //var productos = await _repo.GetProducts(1, Trigger);
+        //var producto = productos.Data.FirstOrDefault(p => p.upc == Upc);
+        if (Producto is null) return;
 
-        _precioBase = producto.normal_price;
-        NombreProducto = producto.Description;
-        PrecioTexto = producto.normal_price.ToString("C2");
-        Imagen = await _imageService.ImagenProductoAsync(producto.upc, esCaja: false);
+        _precioBase = Producto.normal_price;
+        NombreProducto = Producto.Description;
+        PrecioTexto = Producto.normal_price.ToString("C2");
+        //Imagen = await _imageService.ImagenProductoAsync(producto.upc, esCaja: false);
         //Imagen = _imagenes.ImagenProducto(producto.upc);
 
         var result = await _repo.GetMenuModifiers(Trigger);
@@ -85,7 +83,7 @@ public partial class CustomizeViewModel : BaseViewModel
         // Siempre agregar 1 unidad con esta configuración
         _carrito.Agregar(new LineaPedido
         {
-            Upc = Upc,
+            Upc = Producto.upc,
             Descripcion = NombreProducto,
             PrecioBase = _precioBase,
             Cantidad = Cantidad, // <- siempre 1, cada vuelta es un producto

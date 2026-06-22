@@ -207,7 +207,8 @@ public partial class MenuViewModel : BaseViewModel
         _nav.NavegarNuevo<CustomizeViewModel>(vm =>
         {
             vm.Trigger = CategoriaTransKey;
-            vm.Upc = item.Producto.upc;
+            vm.Producto = item.Producto;
+            vm.Imagen = item.Imagen;
             vm.Cantidad = item.Cantidad;
             vm.Origen = this;
         });
@@ -223,8 +224,9 @@ public partial class MenuViewModel : BaseViewModel
         _nav.NavegarNuevo<CustomizeViewModel>(vm =>
         {
             vm.Trigger = CategoriaTransKey;
-            vm.Upc = item.Producto.upc;
+            vm.Producto = item.Producto;
             vm.Cantidad = item.Cantidad;
+            vm.Imagen = item.Imagen;
             vm.Origen = this;
         });
         item.Cantidad = 0;
