@@ -119,7 +119,7 @@
                                     </Border.InputBindings>
                                     <StackPanel>
                                         <Grid Height="56">
-                                            <Border Background="#DDEBDD" CornerRadius="6" />
+                                            <!--<Border Background="#DDEBDD" CornerRadius="6" />-->
                                             <!--<TextBlock Text="Sin imagen" FontSize="9" Foreground="#6E7D6E"
                                                        HorizontalAlignment="Center" VerticalAlignment="Center" />-->
                                             <Image Source="{Binding Imagen}" Stretch="UniformToFill" />
@@ -170,7 +170,7 @@
                                         </Button.Template>
                                         <StackPanel>
                                             <Grid Height="84">
-                                                <Border Background="#E3E8E3" CornerRadius="8" />
+                                                <!--<Border Background="#E3E8E3" CornerRadius="8" />-->
                                                 <Image Source="{Binding Imagen}" Stretch="Uniform" />
                                             </Grid>
                                             <TextBlock Text="{Binding Nombre}" FontSize="13" TextAlignment="Center"
