@@ -1,6 +1,7 @@
 ﻿using FuenteSodasKioskoWpf.Interfaces;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 using System.Net.Sockets;
 using System.Text;
@@ -18,19 +19,25 @@ namespace FuenteSodasKioskoWpf.Services
 
         public async Task<string> EnviarPagoAsync()
         {
-            var xml = new XDocument(
-                new XElement("Pago",
-                    new XElement("Operacion", "VENTA"),
-                    new XElement("Importe", "150.50"),
-                    new XElement("Referencia", "PEDIDO001"),
-                    new XElement("Folio", "12345")
+            var xml = new XDocument();
+            try
+            {
+                xml = new XDocument(
+                        new XElement("Message",
+                        new XElement("From", "Cliente"),
+                        new XElement("Text", "Hola servidor"),
+                        new XElement("Timestamp", DateTime.Now)
                 )
-            );
-
+                );
+            }
+            catch (Exception e)
+            {
+                Debug.WriteLine(e.Message);
+            }
             byte[] datos = Encoding.UTF8.GetBytes(xml.ToString());
 
             using TcpClient client = new();
-            await client.ConnectAsync("192.168.1.100", 5000);
+            await client.ConnectAsync("127.0.0.1", 5000);
 
             using NetworkStream stream = client.GetStream();
             await stream.WriteAsync(datos, 0, datos.Length);
