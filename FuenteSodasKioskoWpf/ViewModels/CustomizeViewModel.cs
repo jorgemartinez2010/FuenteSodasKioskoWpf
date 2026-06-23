@@ -76,7 +76,7 @@ public partial class CustomizeViewModel : BaseViewModel
                 GrupoDescripcion = o.Grupo.Encabezado.DescripcionMenu,
                 OpcionDescripcion = o.Opcion.BDescripcion,
                 Cantidad = o.Grupo.CapturaCantidad ? o.Cantidad : 1,
-                PrecioExtraUnitario = o.Opcion.UPCCosto.Length > 0 ? 11.11m : 0m
+                PrecioExtraUnitario = o.Opcion.UPCCosto.Length > 0 ? 0m : 0m
             })
             .ToList();
 
@@ -136,7 +136,7 @@ public partial class OpcionVM : ObservableObject
 
     public string Texto => Opcion.BDescripcion;
     public bool TienePrecioExtra => Opcion.UPCCosto.Length > 0;
-    public static string PrecioExtraTexto => 11.11.ToString("C2"); //Opcion.PrecioExtra > 0 ? "+ " + Opcion.PrecioExtra.ToString("C2") : string.Empty;
+    public static string PrecioExtraTexto => 0.00.ToString("C2"); //Opcion.PrecioExtra > 0 ? "+ " + Opcion.PrecioExtra.ToString("C2") : string.Empty;
     public bool MostrarCantidad => Grupo.CapturaCantidad && Seleccionada;
 
     public OpcionVM(POSMenuFuenteSodasDet opcion, GrupoVM grupo)

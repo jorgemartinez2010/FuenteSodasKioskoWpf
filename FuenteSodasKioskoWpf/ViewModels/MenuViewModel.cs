@@ -126,7 +126,7 @@ public partial class MenuViewModel : BaseViewModel
 
         sub.UpcsProductos = result.Data.Select(p => p.upc);
 
-        // PRIMERO: descargar todas las subcategorías (son pocas y son lo más visible)
+        // PRIMERO: descargar todas las subcategorías 
         await DescargarImagenesSubcategoriasAsync(Subcategorias.ToList(), token);
 
         // DESPUÉS: descargar productos en segundo plano
@@ -138,7 +138,7 @@ public partial class MenuViewModel : BaseViewModel
         CancellationToken token)
     {
         var semaforo = new SemaphoreSlim(3);
-
+        //Verificar que imagen toma primero
         var tareas = subcategorias.Select(async sub =>
         {
             if (token.IsCancellationRequested) return;
