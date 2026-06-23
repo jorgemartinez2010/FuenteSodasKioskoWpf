@@ -31,15 +31,15 @@ public partial class SubcategoriaItemViewModel : ObservableObject
     }
     private async Task InicializarAsync(POSCodeMenuButton subcategoria)
     {
-        Imagen = await _imagenes.ImagenProductoAsync(subcategoria.BTransKey);
+        Imagen = await _imagenes.ImagenSubcategoriaAsync(subcategoria.BTransKey, UpcsProductos);
     }
     public async Task InicializarImagenAsync(bool esCaja = false)
     {
-        System.Diagnostics.Debug.WriteLine(
-      $"[Sub] InicializarImagenAsync → TransKey: {TransKey} | " +
-      $"Imagen actual: {(_imagen == null ? "null" : "tiene imagen")} | " +
+      //  System.Diagnostics.Debug.WriteLine(
+      //$"[Sub] InicializarImagenAsync → TransKey: {TransKey} | ");
+      //$"Imagen actual: {(_imagen == null ? "null" : "tiene imagen")} | " +
 
-      $"UPCs: {UpcsProductos.Count()}");
+      //$"UPCs: {UpcsProductos.Count()}");
         // Si ya encontró imagen local en el constructor, no hacer nada
         if (_imagen != null) return;
 

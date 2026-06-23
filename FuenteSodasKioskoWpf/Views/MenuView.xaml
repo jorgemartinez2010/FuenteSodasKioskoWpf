@@ -67,27 +67,40 @@
             </Grid>
         </Grid>
 
-        <!--Spinner categorias-->
-        <MahApps:ProgressRing Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Center" Height="50" Width="50" Foreground="{DynamicResource PrimarioOscuroBrush}"
-                  IsActive="{Binding IsLoadingCategories}"
-                  Visibility="{Binding IsLoadingCategories, Converter={StaticResource BoolToVisibilityConverter}}" />
-        <!-- ===== CATEGORÍAS (píldoras) ===== -->
-        <ItemsControl Grid.Row="1" ItemsSource="{Binding Categorias}" HorizontalAlignment="Center" Margin="14,6,14,6">
-            <ItemsControl.ItemsPanel>
-                <ItemsPanelTemplate>
-                    <StackPanel Orientation="Horizontal" />
-                </ItemsPanelTemplate>
-            </ItemsControl.ItemsPanel>
-            <ItemsControl.ItemTemplate>
-                <DataTemplate>
-                    <Button Content="{Binding BDescripcion}" Style="{StaticResource BotonAcento}"
-                            Height="44" Margin="6,0"
-                            Command="{Binding DataContext.SeleccionarCategoriaCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                            CommandParameter="{Binding}" />
-                </DataTemplate>
-            </ItemsControl.ItemTemplate>
-        </ItemsControl>
+        <!-- Contenedor que ocupa el mismo espacio -->
+        <Grid Grid.Row="1">
 
+            <!-- Categorías (siempre presente, se oculta con opacity o visibility) -->
+            <ItemsControl ItemsSource="{Binding Categorias}" 
+                  HorizontalAlignment="Center" 
+                  Margin="14,6,14,6"
+                  Visibility="{Binding IsLoadingCategories, 
+                               Converter={StaticResource InverseBoolToVisibility}}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel Orientation="Horizontal" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Button Content="{Binding BDescripcion}" 
+                        Style="{StaticResource BotonAcento}"
+                        Height="44" Margin="6,0"
+                        Command="{Binding DataContext.SeleccionarCategoriaCommand, 
+                                  RelativeSource={RelativeSource AncestorType=UserControl}}"
+                        CommandParameter="{Binding}" />
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <!-- Spinner encima, centrado -->
+            <MahApps:ProgressRing 
+                Height="50" Width="50" 
+                Foreground="{DynamicResource PrimarioOscuroBrush}"
+                IsActive="{Binding IsLoadingCategories}"
+                Visibility="{Binding IsLoadingCategories, 
+                             Converter={StaticResource BoolToVisibilityConverter}}" />
+        </Grid>
         <!-- ===== CUERPO: subcategorías | productos ===== -->
         <Grid Grid.Row="2" Margin="0,6,14,6">
             <Grid.ColumnDefinitions>
@@ -95,63 +108,72 @@
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
-            <!--Loading subcategorias-->
-            <MahApps:ProgressRing Grid.Column="0" HorizontalAlignment="Center" VerticalAlignment="Center" Height="50" Width="50" Foreground="{DynamicResource PrimarioOscuroBrush}"
-                  IsActive="{Binding IsLoadingSubcategories}"
-                  Visibility="{Binding IsLoadingSubcategories, Converter={StaticResource BoolToVisibilityConverter}}" />
             <!-- Subcategorías VERTICAL con imagen -->
             <Border Grid.Column="0" Background="White" BorderBrush="{StaticResource BordeBrush}"
-                    BorderThickness="1" CornerRadius="12" Padding="6" Margin="0,0,10,0">
-                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" PanningMode="VerticalOnly"
-                    PanningDeceleration="0.001"
-                    IsManipulationEnabled="True">
-                    <ItemsControl ItemsSource="{Binding Subcategorias}">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <Border Margin="0,0,0,8" CornerRadius="10" BorderThickness="2" Padding="6" Cursor="Hand">
-                                    <Border.Style>
-                                        <Style TargetType="Border">
-                                            <Setter Property="Background" Value="White" />
-                                            <Setter Property="BorderBrush" Value="{StaticResource BordeBrush}" />
-                                            <Style.Triggers>
-                                                <DataTrigger Binding="{Binding Seleccionada}" Value="True">
-                                                    <Setter Property="Background" Value="{StaticResource PrimarioBrush}" />
-                                                    <Setter Property="BorderBrush" Value="{StaticResource PrimarioOscuroBrush}" />
-                                                </DataTrigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </Border.Style>
-                                    <Border.InputBindings>
-                                        <MouseBinding MouseAction="LeftClick"
-                                            Command="{Binding DataContext.SeleccionarSubcategoriaCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                            CommandParameter="{Binding}" />
-                                    </Border.InputBindings>
-                                    <StackPanel>
-                                        <Grid Height="56">
-                                            <!--<Border Background="#DDEBDD" CornerRadius="6" />-->
-                                            <!--<TextBlock Text="Sin imagen" FontSize="9" Foreground="#6E7D6E"
-                                                       HorizontalAlignment="Center" VerticalAlignment="Center" />-->
-                                            <Image Source="{Binding Imagen}" Stretch="UniformToFill" />
-                                        </Grid>
-                                        <TextBlock Text="{Binding Nombre}" FontSize="11" FontWeight="Bold"
-                                                   TextAlignment="Center" TextWrapping="Wrap" Margin="0,4,0,0">
-                                            <TextBlock.Style>
-                                                <Style TargetType="TextBlock">
-                                                    <Setter Property="Foreground" Value="{StaticResource TextoBrush}" />
-                                                    <Style.Triggers>
-                                                        <DataTrigger Binding="{Binding Seleccionada}" Value="True">
-                                                            <Setter Property="Foreground" Value="White" />
-                                                        </DataTrigger>
-                                                    </Style.Triggers>
-                                                </Style>
-                                            </TextBlock.Style>
-                                        </TextBlock>
-                                    </StackPanel>
-                                </Border>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                </ScrollViewer>
+        BorderThickness="1" CornerRadius="12" Padding="6" Margin="0,0,10,0">
+
+                <!-- Grid para superponer spinner y lista -->
+                <Grid>
+
+                    <!-- Lista de subcategorías -->
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" 
+                      PanningMode="VerticalOnly" PanningDeceleration="0.001" IsManipulationEnabled="True"
+                      Visibility="{Binding IsLoadingSubcategories, Converter={StaticResource InverseBoolToVisibility}}">
+                        <ItemsControl ItemsSource="{Binding Subcategorias}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Margin="0,0,0,8" CornerRadius="10" BorderThickness="2" Padding="6" Cursor="Hand">
+                                        <Border.Style>
+                                            <Style TargetType="Border">
+                                                <Setter Property="Background" Value="White" />
+                                                <Setter Property="BorderBrush" Value="{StaticResource BordeBrush}" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Seleccionada}" Value="True">
+                                                        <Setter Property="Background" Value="{StaticResource PrimarioBrush}" />
+                                                        <Setter Property="BorderBrush" Value="{StaticResource PrimarioOscuroBrush}" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Border.Style>
+                                        <Border.InputBindings>
+                                            <MouseBinding MouseAction="LeftClick"
+                                    Command="{Binding DataContext.SeleccionarSubcategoriaCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                    CommandParameter="{Binding}" />
+                                        </Border.InputBindings>
+                                        <StackPanel>
+                                            <Grid Height="56">
+                                                <Image Source="{Binding Imagen}" Stretch="UniformToFill" />
+                                            </Grid>
+                                            <TextBlock Text="{Binding Nombre}" FontSize="11" FontWeight="Bold"
+                                           TextAlignment="Center" TextWrapping="Wrap" Margin="0,4,0,0">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="Foreground" Value="{StaticResource TextoBrush}" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding Seleccionada}" Value="True">
+                                                                <Setter Property="Foreground" Value="White" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+
+                    <!-- Spinner centrado encima -->
+                    <MahApps:ProgressRing
+            HorizontalAlignment="Center"
+            VerticalAlignment="Center"
+            Height="50" Width="50"
+            Foreground="{DynamicResource PrimarioOscuroBrush}"
+            IsActive="{Binding IsLoadingSubcategories}"
+            Visibility="{Binding IsLoadingSubcategories, Converter={StaticResource BoolToVisibilityConverter}}" />
+
+                </Grid>
             </Border>
             <!--Spinner productos-->
             <MahApps:ProgressRing Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Center" Height="50" Width="50" Foreground="{DynamicResource PrimarioOscuroBrush}"

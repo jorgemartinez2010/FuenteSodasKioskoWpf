@@ -107,7 +107,10 @@ public partial class MenuViewModel : BaseViewModel
         IsLoadingProducts = true;
 
         if (_ctsImagenes != null)
+        {
             await _ctsImagenes.CancelAsync();
+            _ctsImagenes.Dispose();
+        }
 
         _ctsImagenes = new CancellationTokenSource();
         var token = _ctsImagenes.Token;
