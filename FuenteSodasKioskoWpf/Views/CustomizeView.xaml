@@ -33,7 +33,7 @@
         <!-- Contenido -->
         <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="0,10">
             <StackPanel>
-                <Grid Height="170">
+                <Grid Height="200">
                     <!--<Border Background="#E3E8E3" CornerRadius="12" />-->
                     <!--<TextBlock Text="Sin imagen" FontSize="14" Foreground="#6E7D6E"
                                HorizontalAlignment="Center" VerticalAlignment="Center" />-->
