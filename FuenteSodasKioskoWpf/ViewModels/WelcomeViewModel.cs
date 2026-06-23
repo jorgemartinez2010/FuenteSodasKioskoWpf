@@ -36,7 +36,7 @@ public partial class WelcomeViewModel : BaseViewModel
     [ObservableProperty] private Marca marca = new();
 
     public ObservableCollection<POSCodeMenuButton> Categorias { get; } = new();
-
+    [ObservableProperty] private bool _isLoading = true;
     public WelcomeViewModel(IMenuRepository repo, CartService carrito, NavigationService nav, BackgroundService background)
     {
         _repo = repo;
@@ -58,6 +58,8 @@ public partial class WelcomeViewModel : BaseViewModel
             foreach (var c in result.Data)
                 Categorias.Add(c);
         }
+        IsLoading = false;
+
     }
 
     [RelayCommand]

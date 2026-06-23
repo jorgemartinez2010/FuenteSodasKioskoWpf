@@ -1,6 +1,7 @@
 <Window x:Class="FuenteSodasKioskoWpf.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:MahApps="http://metro.mahapps.com/winfx/xaml/controls"
         Title="Kiosko Fuente de Sodas"
         Height="960" Width="540"
                 WindowStyle="None"

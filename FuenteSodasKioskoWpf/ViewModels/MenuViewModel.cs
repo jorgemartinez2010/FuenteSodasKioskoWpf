@@ -25,6 +25,9 @@ public partial class MenuViewModel : BaseViewModel
     [ObservableProperty] private Marca _marca = new();
     [ObservableProperty] private string _categoriaTransKey = string.Empty;
     [ObservableProperty] private SubcategoriaItemViewModel? _subcategoriaSeleccionada;
+    [ObservableProperty] private bool _isLoadingCategories = true;
+    [ObservableProperty] private bool _isLoadingSubcategories = true;
+    [ObservableProperty] private bool _isLoadingProducts = true;
 
     public ObservableCollection<POSCodeMenuButton> Categorias { get; } = new();
     public ObservableCollection<SubcategoriaItemViewModel> Subcategorias { get; } = new();
@@ -76,7 +79,7 @@ public partial class MenuViewModel : BaseViewModel
             foreach (var c in result.Data)
                 Categorias.Add(c);
         }
-
+        IsLoadingCategories = false;
         await CargarCategoriaAsync(CategoriaTransKey);
         OnCarritoCambiado();
     }
@@ -91,7 +94,7 @@ public partial class MenuViewModel : BaseViewModel
 
         foreach (var s in result.Data)
             Subcategorias.Add(new SubcategoriaItemViewModel(s, _imageService));
-
+        IsLoadingSubcategories = false;
         Productos.Clear();
         if (Subcategorias.Count > 0)
             await SeleccionarSubcategoriaAsync(Subcategorias[0]);
@@ -101,6 +104,7 @@ public partial class MenuViewModel : BaseViewModel
     private async Task SeleccionarSubcategoriaAsync(SubcategoriaItemViewModel sub)
     {
         if (sub is null) return;
+        IsLoadingProducts = true;
 
         if (_ctsImagenes != null)
             await _ctsImagenes.CancelAsync();
@@ -123,7 +127,7 @@ public partial class MenuViewModel : BaseViewModel
 
         foreach (var item in items)
             Productos.Add(item);
-
+        IsLoadingProducts = false;
         sub.UpcsProductos = result.Data.Select(p => p.upc);
 
         // PRIMERO: descargar todas las subcategorías 
@@ -212,7 +216,7 @@ public partial class MenuViewModel : BaseViewModel
             vm.Cantidad = item.Cantidad;
             vm.Origen = this;
         });
-        item.Cantidad = 0;
+        item.Cantidad = 1;
     }
     [RelayCommand]
     private async Task AgregarUnoDirecto(ProductoItemViewModel item)
@@ -229,11 +233,11 @@ public partial class MenuViewModel : BaseViewModel
             vm.Imagen = item.Imagen;
             vm.Origen = this;
         });
-        item.Cantidad = 0;
+        item.Cantidad = 1;
 
     }
     [RelayCommand] private void Mas(ProductoItemViewModel item) { if (item is not null) item.Cantidad++; }
-    [RelayCommand] private void Menos(ProductoItemViewModel item) { if (item is not null && item.Cantidad > 0) item.Cantidad--; }
+    [RelayCommand] private void Menos(ProductoItemViewModel item) { if (item is not null && item.Cantidad > 1) item.Cantidad--; }
 
     [RelayCommand] private void AbrirCarrito() => _nav.NavegarNuevo<CartViewModel>(vm => vm.Origen = this);
 

@@ -15,7 +15,7 @@ public partial class ProductoItemViewModel : ObservableObject
 
     public Product Producto { get; }
 
-    [ObservableProperty] private int _cantidad;
+    [ObservableProperty] private int _cantidad = 1;
     [ObservableProperty] private ImageSource? _imagen;  // ← Observable para que la UI se actualice
 
     public string Nombre => Producto.Description;

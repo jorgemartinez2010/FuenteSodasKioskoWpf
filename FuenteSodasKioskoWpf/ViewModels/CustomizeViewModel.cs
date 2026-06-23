@@ -76,17 +76,16 @@ public partial class CustomizeViewModel : BaseViewModel
                 GrupoDescripcion = o.Grupo.Encabezado.DescripcionMenu,
                 OpcionDescripcion = o.Opcion.BDescripcion,
                 Cantidad = o.Grupo.CapturaCantidad ? o.Cantidad : 1,
-                PrecioExtraUnitario = o.Opcion.UPCCosto.Length > 0 ? 0m : 0m
+                PrecioExtraUnitario = 0m//o.Opcion.UPCCosto.Length > 0 ? 0m : 0m
             })
             .ToList();
 
-        // Siempre agregar 1 unidad con esta configuración
         _carrito.Agregar(new LineaPedido
         {
             Upc = Producto.upc,
             Descripcion = NombreProducto,
             PrecioBase = _precioBase,
-            Cantidad = Cantidad, // <- siempre 1, cada vuelta es un producto
+            Cantidad = Cantidad,
             Opciones = seleccionadas,
             Imagen = Imagen
         });

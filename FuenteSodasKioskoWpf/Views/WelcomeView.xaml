@@ -5,6 +5,7 @@
              d:DataContext="{d:DesignInstance Type=vm:WelcomeViewModel}"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:MahApps="http://metro.mahapps.com/winfx/xaml/controls"
              mc:Ignorable="d">
 
     <!--<Grid Background="{StaticResource FondoBrush}">-->
@@ -28,6 +29,9 @@
             <TextBlock Text="{Binding Marca.SubtituloBienvenida}" HorizontalAlignment="Center" Margin="0,6,0,0"
                        FontSize="15" FontStyle="Italic" Foreground="{StaticResource AcentoBrush}" />
 
+            <MahApps:ProgressRing HorizontalAlignment="Center" VerticalAlignment="Center" Height="50" Width="50" Foreground="{DynamicResource PrimarioOscuroBrush}"
+                  IsActive="{Binding IsLoading}"
+                  Visibility="{Binding IsLoading, Converter={StaticResource BoolToVisibilityConverter}}" />
             <ItemsControl ItemsSource="{Binding Categorias}" Margin="0,0,0,0">
                 <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>
