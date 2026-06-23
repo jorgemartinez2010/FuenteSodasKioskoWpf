@@ -4,6 +4,7 @@ using FuenteSodasKioskoWpf.Models;
 using FuenteSodasKioskoWpf.Services;
 using FuenteSodasKioskoWpf.Views;
 using System.Collections.ObjectModel;
+using System.Diagnostics;
 using System.IO;
 using System.Threading.Tasks;
 using System.Windows;
@@ -18,6 +19,7 @@ public partial class MenuViewModel : BaseViewModel
     private readonly CartService _carrito;
     private readonly NavigationService _nav;
     private readonly BackgroundService _background;
+    private CancellationTokenSource? _ctsProductos;
     private CancellationTokenSource? _ctsImagenes;
 
     public ImageBrush? Background => _background.GetBackgroundBrush(nameof(MenuView));
@@ -100,44 +102,67 @@ public partial class MenuViewModel : BaseViewModel
             await SeleccionarSubcategoriaAsync(Subcategorias[0]);
     }
 
-    [RelayCommand]
+    [RelayCommand(AllowConcurrentExecutions = true)] // 👈 sin esto los clicks se ignoran
     private async Task SeleccionarSubcategoriaAsync(SubcategoriaItemViewModel sub)
     {
         if (sub is null) return;
-        IsLoadingProducts = true;
 
+        // Cancelar carga anterior de productos (BD)
+        if (_ctsProductos != null)
+        {
+            await _ctsProductos.CancelAsync();
+            _ctsProductos.Dispose();
+        }
+        _ctsProductos = new CancellationTokenSource();
+        var tokenProductos = _ctsProductos.Token;
+
+        // Cancelar descarga anterior de imágenes
         if (_ctsImagenes != null)
         {
             await _ctsImagenes.CancelAsync();
             _ctsImagenes.Dispose();
         }
-
         _ctsImagenes = new CancellationTokenSource();
-        var token = _ctsImagenes.Token;
+        var tokenImagenes = _ctsImagenes.Token;
 
         foreach (var s in Subcategorias) s.Seleccionada = false;
         sub.Seleccionada = true;
         SubcategoriaSeleccionada = sub;
         Productos.Clear();
         CategoriaTransKey = sub.TransKey;
+        IsLoadingProducts = true;
 
-        var result = await _repo.GetProducts(1, CategoriaTransKey);
-        if (!result.IsSuccess) return;
+        try
+        {
+            var result = await _repo.GetProducts(1, CategoriaTransKey, tokenProductos);
 
-        var items = result.Data
-            .Select(p => new ProductoItemViewModel(p, _imageService))
-            .ToList();
+            // Si ya cancelaron esta carga, no actualizar UI
+            if (tokenProductos.IsCancellationRequested) return;
+            if (!result.IsSuccess) return;
 
-        foreach (var item in items)
-            Productos.Add(item);
-        IsLoadingProducts = false;
-        sub.UpcsProductos = result.Data.Select(p => p.upc);
+            var items = result.Data
+                .Select(p => new ProductoItemViewModel(p, _imageService))
+                .ToList();
 
-        // PRIMERO: descargar todas las subcategorías 
-        await DescargarImagenesSubcategoriasAsync(Subcategorias.ToList(), token);
+            foreach (var item in items)
+                Productos.Add(item);
 
-        // DESPUÉS: descargar productos en segundo plano
-        _ = DescargarImagenesProductosAsync(items, token);
+            sub.UpcsProductos = result.Data.Select(p => p.upc);
+
+            // Ambas en background, ninguna bloquea la UI
+            _ = DescargarImagenesSubcategoriasAsync(Subcategorias.ToList(), tokenImagenes);
+            _ = DescargarImagenesProductosAsync(items, tokenImagenes);
+        }
+        catch (OperationCanceledException)
+        {
+            Debug.WriteLine($"[Menu] Carga cancelada → {sub.TransKey}");
+        }
+        finally
+        {
+            // Solo quitar el spinner si esta carga no fue cancelada
+            if (!tokenProductos.IsCancellationRequested)
+                IsLoadingProducts = false;
+        }
     }
 
     private async Task DescargarImagenesSubcategoriasAsync(

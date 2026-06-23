@@ -169,7 +169,7 @@ public class SqlMenuRepository : IMenuRepository
 
         return Result<ObservableCollection<POSCodeMenuButton>>.Failure(message);
     }
-    public async Task<Result<ObservableCollection<Product>>> GetProducts(int Tipo, string MTrigger)
+    public async Task<Result<ObservableCollection<Product>>> GetProducts(int Tipo, string MTrigger, CancellationToken cancellationToken = default)
     {
         string message = "";
         ObservableCollection<Product> allButtons = new ObservableCollection<Product>();
@@ -190,12 +190,12 @@ public class SqlMenuRepository : IMenuRepository
                     cmd.Parameters.Add(new SqlParameter("@mtrigger", MTrigger));
                     cmd.Parameters.Add(new SqlParameter("@descripcion", ""));
 
-                    using (SqlDataReader reader = await cmd.ExecuteReaderAsync())
+                    using (SqlDataReader reader = await cmd.ExecuteReaderAsync(cancellationToken))
                     {
                         if (!reader.HasRows)
                             return Result<ObservableCollection<Product>>.Failure("No se encontraron registros.");
 
-                        while (await reader.ReadAsync())
+                        while (await reader.ReadAsync(cancellationToken))
                         {
                             var product = new Product
                             {

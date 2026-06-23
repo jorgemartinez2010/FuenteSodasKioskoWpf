@@ -25,6 +25,6 @@ public interface IMenuRepository
     Task<IReadOnlyList<GrupoPersonalizacion>> ObtenerGruposAsync(string trigger);
     Task<IReadOnlyList<OpcionPersonalizacion>> ObtenerOpcionesAsync(string trigger);
     Task<Result<ObservableCollection<POSCodeMenuButton>>> GetCategoriesAndSubCategories(int Tipo, string MTrigger);
-    Task<Result<ObservableCollection<Product>>> GetProducts(int Tipo, string MTrigger);
+    Task<Result<ObservableCollection<Product>>> GetProducts(int Tipo, string MTrigger, CancellationToken cancellationToken = default);
     Task<Result<MenuModifiersResponse>> GetMenuModifiers(string MTrigger);
 }
