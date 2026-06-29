@@ -243,8 +243,8 @@
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
 
-            <!--<Button Grid.Column="0" Content="TARJETA BENEFICIOS" Style="{StaticResource BotonAcento}"
-                    Height="48" FontSize="13" />-->
+            <Button Grid.Column="0" Content="TARJETA BENEFICIOS" Style="{StaticResource BotonAcento}"
+                    Height="48" FontSize="13" Command="{Binding TarjBeneficiosCommand}" />
 
             <Button Grid.Column="2" Content="{Binding PagarTexto}" Style="{StaticResource BotonPrimario}"
                     IsEnabled="{Binding HayItems}" Command="{Binding PagarCommand}" />

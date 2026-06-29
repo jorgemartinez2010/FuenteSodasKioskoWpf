@@ -1,6 +1,9 @@
-using System;
-using System.Windows;
+using FuenteSodasKioskoWpf.Interfaces;
+using FuenteSodasKioskoWpf.ViewModels;
 using FuenteSodasKioskoWpf.Views;
+using System;
+using System.Diagnostics;
+using System.Windows;
 
 namespace FuenteSodasKioskoWpf.Services;
 
@@ -12,9 +15,14 @@ public class KioskService
 {
     private int _taps;
     private DateTime _primerTap;
+    private readonly IXMLService _xmlService;
 
+    public KioskService(IXMLService xmlService)
+    {
+        _xmlService = xmlService;
+    }
     /// <summary>Registra un toque en la esquina oculta; tras N toques pide el PIN.</summary>
-    public void RegistrarTapEsquina()
+    public async Task RegistrarTapEsquina()
     {
         var ahora = DateTime.Now;
         if ((ahora - _primerTap).TotalSeconds > 3)
@@ -26,19 +34,32 @@ public class KioskService
 
         if (_taps < KioskConfig.TapsParaSalir) return;
         _taps = 0;
-        IntentarSalir();
+        await IntentarSalirAsync();
     }
 
     /// <summary>Pide el PIN y, si es correcto, autoriza y cierra la app.</summary>
-    public void IntentarSalir()
+    public async Task IntentarSalirAsync()
     {
         var dlg = new PinDialog { Owner = Application.Current.MainWindow };
         if (dlg.ShowDialog() != true) return;
 
         if (dlg.Pin == KioskConfig.PinSalida)
         {
-            KioskConfig.SalidaAutorizada = true;
-            Application.Current.Shutdown();
+            try
+            {
+                var (requestId, responseCode) = await _xmlService.SignOffPOS();
+                if (responseCode == 0)
+                {
+                    KioskConfig.SalidaAutorizada = true;
+                    Application.Current.Shutdown();
+                }
+                else
+                    Debug.WriteLine($"Error en Login: {responseCode}");
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"Excepción en LoadAsync: {ex.Message}");
+            }
         }
         else
         {

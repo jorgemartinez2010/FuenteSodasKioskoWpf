@@ -37,15 +37,11 @@ public partial class CustomizeViewModel : BaseViewModel
 
     public override async Task LoadAsync()
     {
-        //var productos = await _repo.GetProducts(1, Trigger);
-        //var producto = productos.Data.FirstOrDefault(p => p.upc == Upc);
         if (Producto is null) return;
 
         _precioBase = Producto.normal_price;
         NombreProducto = Producto.Description;
         PrecioTexto = Producto.normal_price.ToString("C2");
-        //Imagen = await _imageService.ImagenProductoAsync(producto.upc, esCaja: false);
-        //Imagen = _imagenes.ImagenProducto(producto.upc);
 
         var result = await _repo.GetMenuModifiers(Trigger);
 
@@ -119,8 +115,10 @@ public partial class GrupoVM : ObservableObject
     public void AsegurarSeleccionUnica(OpcionVM elegida)
     {
         if (EsMultiple) return;
-        foreach (var o in Opciones)
-            if (!ReferenceEquals(o, elegida)) o.Seleccionada = false;
+
+        foreach (var o in Opciones.Where(o => !ReferenceEquals(o, elegida)))
+            o.Seleccionada = false;
+        
     }
 }
 
@@ -152,4 +150,6 @@ public partial class OpcionVM : ObservableObject
 
     [RelayCommand] private void Mas() => Cantidad++;
     [RelayCommand] private void Menos() { if (Cantidad > 1) Cantidad--; }
+
 }
+

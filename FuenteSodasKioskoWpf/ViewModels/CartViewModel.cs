@@ -1,8 +1,10 @@
-using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using FuenteSodasKioskoWpf.Interfaces;
 using FuenteSodasKioskoWpf.Models;
 using FuenteSodasKioskoWpf.Services;
+using System.Collections.ObjectModel;
+using System.Diagnostics;
 
 namespace FuenteSodasKioskoWpf.ViewModels;
 
@@ -10,21 +12,25 @@ public partial class CartViewModel : BaseViewModel
 {
     private readonly CartService _carrito;
     private readonly NavigationService _nav;
+    private readonly IXMLService _xml;
 
     public ObservableCollection<LineaPedido> Lineas => _carrito.Lineas;
 
     public string TotalTexto => _carrito.Total.ToString("C2");
     public bool HayItems => _carrito.TotalPiezas > 0;
 
-    public CartViewModel(CartService carrito, NavigationService nav)
+    public CartViewModel(CartService carrito, NavigationService nav, IXMLService xmlService)
     {
         _carrito = carrito;
         _nav = nav;
+        _xml = xmlService;
+
         _carrito.CarritoCambiado += () =>
         {
             OnPropertyChanged(nameof(TotalTexto));
             OnPropertyChanged(nameof(HayItems));
         };
+
     }
 
     [RelayCommand] private void Mas(LineaPedido l) => _carrito.CambiarCantidad(l, +1);

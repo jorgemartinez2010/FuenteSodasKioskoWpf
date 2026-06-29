@@ -4,7 +4,7 @@ using System.Threading.Tasks;
 using FuenteSodasKioskoWpf.Models;
 using FuenteSodasKioskoWpf.Utilities;
 
-namespace FuenteSodasKioskoWpf.Services;
+namespace FuenteSodasKioskoWpf.Interfaces;
 
 /// <summary>
 /// Contrato de acceso a datos del menú. La UI depende SOLO de esta interfaz,
@@ -19,11 +19,6 @@ namespace FuenteSodasKioskoWpf.Services;
 public interface IMenuRepository
 {
     Task<Marca> ObtenerMarcaAsync();
-    Task<IReadOnlyList<Categoria>> ObtenerCategoriasAsync();
-    Task<IReadOnlyList<Subcategoria>> ObtenerSubcategoriasAsync(string categoriaTransKey);
-    Task<IReadOnlyList<Producto>> ObtenerProductosAsync(string subcategoriaTrigger);
-    Task<IReadOnlyList<GrupoPersonalizacion>> ObtenerGruposAsync(string trigger);
-    Task<IReadOnlyList<OpcionPersonalizacion>> ObtenerOpcionesAsync(string trigger);
     Task<Result<ObservableCollection<POSCodeMenuButton>>> GetCategoriesAndSubCategories(int Tipo, string MTrigger);
     Task<Result<ObservableCollection<Product>>> GetProducts(int Tipo, string MTrigger, CancellationToken cancellationToken = default);
     Task<Result<MenuModifiersResponse>> GetMenuModifiers(string MTrigger);

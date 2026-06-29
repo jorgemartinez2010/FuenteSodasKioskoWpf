@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using FuenteSodasKioskoWpf.Interfaces;
 using FuenteSodasKioskoWpf.Models;
 using FuenteSodasKioskoWpf.Services;
 using FuenteSodasKioskoWpf.Views;
@@ -12,17 +13,18 @@ using System.Windows.Media;
 
 namespace FuenteSodasKioskoWpf.ViewModels;
 
-public partial class MenuViewModel : BaseViewModel
+public partial class MenuViewModel : BaseViewModel, IDisposable
 {
     private readonly IMenuRepository _repo;
     private readonly ImageService _imageService;
     private readonly CartService _carrito;
     private readonly NavigationService _nav;
     private readonly BackgroundService _background;
+    private readonly IXMLService _xmlService;
     private CancellationTokenSource? _ctsProductos;
     private CancellationTokenSource? _ctsImagenes;
 
-    public ImageBrush? Background => _background.GetBackgroundBrush(nameof(MenuView));
+    public ImageBrush? Background => _background.GetBackgroundBrushWindows(nameof(MenuView));
 
     [ObservableProperty] private Marca _marca = new();
     [ObservableProperty] private string _categoriaTransKey = string.Empty;
@@ -34,7 +36,6 @@ public partial class MenuViewModel : BaseViewModel
     public ObservableCollection<POSCodeMenuButton> Categorias { get; } = new();
     public ObservableCollection<SubcategoriaItemViewModel> Subcategorias { get; } = new();
     public ObservableCollection<ProductoItemViewModel> Productos { get; } = new();
-
     public int TotalPiezas => _carrito.TotalPiezas;
     public string TotalCarritoTexto => _carrito.Total.ToString("C2");
     public bool HayItems => _carrito.TotalPiezas > 0;
@@ -52,7 +53,7 @@ public partial class MenuViewModel : BaseViewModel
                 Marca.Logo);
         }
     }
-    public MenuViewModel(IMenuRepository repo, ImageService imageService, CartService carrito, NavigationService nav, BackgroundService background)
+    public MenuViewModel(IMenuRepository repo, ImageService imageService, CartService carrito, NavigationService nav, BackgroundService background, IXMLService xmlService)
     {
         _repo = repo;
         _imageService = imageService;
@@ -60,6 +61,7 @@ public partial class MenuViewModel : BaseViewModel
         _nav = nav;
         _background = background;
         _carrito.CarritoCambiado += OnCarritoCambiado;
+        _xmlService = xmlService;
     }
 
     private void OnCarritoCambiado()
@@ -102,7 +104,7 @@ public partial class MenuViewModel : BaseViewModel
             await SeleccionarSubcategoriaAsync(Subcategorias[0]);
     }
 
-    [RelayCommand(AllowConcurrentExecutions = true)] // 👈 sin esto los clicks se ignoran
+    [RelayCommand(AllowConcurrentExecutions = true)]
     private async Task SeleccionarSubcategoriaAsync(SubcategoriaItemViewModel sub)
     {
         if (sub is null) return;
@@ -277,4 +279,33 @@ public partial class MenuViewModel : BaseViewModel
     }
 
     [RelayCommand] private void Regresar() => _nav.NavegarNuevo<WelcomeViewModel>();
+    [RelayCommand]
+    private async Task TarjBeneficiosAsync()
+    {
+        var dlg = new CardBeneficiosDialog { Owner = Application.Current.MainWindow };
+        if (dlg.ShowDialog() != true) return;
+
+        try
+        {
+            var (requestId, responseCode) = await _xmlService.CardEmployee(dlg.Pin);
+            if (responseCode == 0)
+            {
+                dlg.Close();
+            }
+            else
+            {
+                MessageBox.Show("Numero empleado incorrecto",
+                "Salida", MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"Excepción en LoadAsync: {ex.Message}");
+        }
+
+    }
+    public void Dispose()
+    {
+        _carrito.CarritoCambiado -= OnCarritoCambiado; // se desuscribe
+    }
 }

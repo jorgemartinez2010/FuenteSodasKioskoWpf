@@ -5,24 +5,10 @@
          PALETA DE MARCA (parametrizable). Cambia estos colores para
          re-tematizar todo el kiosko.
          =========================================================== -->
-    <Color x:Key="PrimarioColor">#2E7D32</Color>
+    <!--<Color x:Key="PrimarioColor">#2E7D32</Color>
     <Color x:Key="PrimarioOscuroColor">#1B5E20</Color>
     <Color x:Key="AcentoColor">#7CB342</Color>
-    <Color x:Key="FondoColor">#F4F6F4</Color>
-    
-    <!--<SolidColorBrush x:Key="PrimarioBrush"        Color="#C62828" />
-    --><!-- rojo fuerte --><!--
-    <SolidColorBrush x:Key="PrimarioOscuroBrush"  Color="#8E1010" />
-    --><!-- rojo oscuro --><!--
-    <SolidColorBrush x:Key="AcentoBrush"          Color="#EF5350" />-->
-    <!-- rojo claro/acento -->
-    
-    <!--<SolidColorBrush x:Key="PrimarioBrush"        Color="#DA251C" />
-    --><!-- rojo fuerte --><!--
-    <SolidColorBrush x:Key="PrimarioOscuroBrush"  Color="#C42119" />
-    --><!-- rojo oscuro --><!--
-    <SolidColorBrush x:Key="AcentoBrush"          Color="#FF2B21" />-->
-    <!-- rojo claro/acento -->
+    <Color x:Key="FondoColor">#F4F6F4</Color>-->
 
     <SolidColorBrush x:Key="PrimarioBrush"        Color="#C9020F" />
     <!-- rojo fuerte -->

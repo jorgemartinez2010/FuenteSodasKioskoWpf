@@ -57,6 +57,8 @@ public partial class App : Application
         Services = sc.BuildServiceProvider();
 
         var window = Services.GetRequiredService<MainWindow>();
+        Services.GetRequiredService<PosCartSyncService>();
+
         window.Show();
     }
 
@@ -87,6 +89,7 @@ public partial class App : Application
         s.AddSingleton<IConfiguration>(config);
         s.AddSingleton<ITicketPrinterService, TicketPrinterStub>();
         s.AddSingleton<IXMLService, XMLService>();
+        s.AddSingleton<PosCartSyncService>();
 
         // ---- Ventana y ViewModels ----
         s.AddSingleton<MainViewModel>();

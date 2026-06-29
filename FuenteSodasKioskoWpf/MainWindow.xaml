@@ -4,8 +4,8 @@
         xmlns:MahApps="http://metro.mahapps.com/winfx/xaml/controls"
         Title="Kiosko Fuente de Sodas"
         Height="960" Width="540"
-                WindowStyle="None"
-                ResizeMode="NoResize"
+        WindowStyle="None"
+        ResizeMode="NoResize"
         WindowState="Maximized"
 
         Background="{StaticResource FondoBrush}"

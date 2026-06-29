@@ -7,87 +7,93 @@
              mc:Ignorable="d"
              d:DataContext="{d:DesignInstance Type=vm:PayViewModel}">
 
-    <Grid Margin="18,14">
+    <Grid>
         <Grid.Background>
-            <Binding Path="Background" />
+            <Binding Path="BackgroundImage" />
         </Grid.Background>
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="*" />
-            <RowDefinition Height="Auto" />
-        </Grid.RowDefinitions>
 
-        <!-- Encabezado -->
-        <Grid Grid.Row="0" Margin="0,0,0,8">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="Auto" />
-                <ColumnDefinition Width="*" />
-            </Grid.ColumnDefinitions>
-            <Button Grid.Column="0" Content="Regresar" Style="{StaticResource BotonContorno}"
+        <Grid Visibility="{Binding MostrarContenido, Converter={StaticResource BoolToVisibilityConverter}}" Margin="18,14">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <!-- Encabezado -->
+            <Grid Grid.Row="0" Margin="0,0,0,8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Button Grid.Column="0" Content="Regresar" Style="{StaticResource BotonContorno}"
                     Command="{Binding RegresarCommand}" />
-            <TextBlock Grid.Column="1" Text="PAGAR" HorizontalAlignment="Center" VerticalAlignment="Center"
+                <TextBlock Grid.Column="1" Text="PAGAR" HorizontalAlignment="Center" VerticalAlignment="Center"
                        FontSize="26" FontWeight="Bold" Foreground="{StaticResource PrimarioBrush}" />
-        </Grid>
+            </Grid>
 
-        <!-- Resumen -->
-        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
-            <StackPanel>
-                <TextBlock Text="Tu pedido" FontSize="20" FontWeight="Bold" Margin="0,4,0,8" />
+            <!-- Resumen -->
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                <StackPanel>
+                    <TextBlock Text="Tu pedido" FontSize="20" FontWeight="Bold" Margin="0,4,0,8" />
 
-                <ItemsControl ItemsSource="{Binding Lineas}">
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate>
-                            <Grid Margin="0,10">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto" />
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
+                    <ItemsControl ItemsSource="{Binding Lineas}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Margin="0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
 
-                                <Grid Grid.Column="0" Width="60" Height="60" VerticalAlignment="Center">
-                                    <Border Background="#E3E8E3" CornerRadius="8" />
-                                    <Image Source="{Binding Imagen}" Stretch="UniformToFill" />
-                                </Grid>
+                                    <Grid Grid.Column="0" Width="60" Height="60" VerticalAlignment="Center">
+                                        <Border Background="#E3E8E3" CornerRadius="8" />
+                                        <Image Source="{Binding Imagen}" Stretch="UniformToFill" />
+                                    </Grid>
 
-                                <StackPanel Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center">
-                                    <TextBlock Text="{Binding Descripcion}" FontWeight="Bold" FontSize="15" TextWrapping="Wrap" />
-                                    <TextBlock Text="{Binding DetalleLinea}" FontSize="12" Foreground="{StaticResource Texto2Brush}" />
-                                    <TextBlock Text="{Binding ResumenOpciones}" FontSize="12" Foreground="{StaticResource Texto2Brush}"
+                                    <StackPanel Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding Descripcion}" FontWeight="Bold" FontSize="15" TextWrapping="Wrap" />
+                                        <TextBlock Text="{Binding DetalleLinea}" FontSize="12" Foreground="{StaticResource Texto2Brush}" />
+                                        <TextBlock Text="{Binding ResumenOpciones}" FontSize="12" Foreground="{StaticResource Texto2Brush}"
                                                TextWrapping="Wrap"
                                                Visibility="{Binding TieneOpciones, Converter={StaticResource BoolToVis}}" />
-                                </StackPanel>
+                                    </StackPanel>
 
-                                <TextBlock Grid.Column="2" Text="{Binding ImporteTexto}" VerticalAlignment="Center"
+                                    <TextBlock Grid.Column="2" Text="{Binding ImporteTexto}" VerticalAlignment="Center"
                                            FontWeight="Bold" FontSize="17" />
-                            </Grid>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
 
-                <Border Height="1" Background="{StaticResource BordeBrush}" Margin="0,8" />
+                    <Border Height="1" Background="{StaticResource BordeBrush}" Margin="0,8" />
 
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-                    <TextBlock Grid.Column="0" Text="Total a pagar" FontSize="20" FontWeight="Bold" />
-                    <TextBlock Grid.Column="1" Text="{Binding TotalTexto}" FontSize="24" FontWeight="Bold"
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="Total a pagar" FontSize="20" FontWeight="Bold" />
+                        <TextBlock Grid.Column="1" Text="{Binding TotalTexto}" FontSize="24" FontWeight="Bold"
                                Foreground="{StaticResource PrimarioBrush}" />
-                </Grid>
-            </StackPanel>
-        </ScrollViewer>
+                    </Grid>
+                </StackPanel>
+            </ScrollViewer>
 
-        <!-- Métodos de pago -->
-        <Grid Grid.Row="2" Margin="0,8,0,0">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="*" />
-            </Grid.ColumnDefinitions>
-            <Button Grid.Column="0" Content="Efectivo" Style="{StaticResource BotonAcento}" Height="64" FontSize="20"
-                    Margin="0,0,7,0" Command="{Binding EfectivoCommand}" />
-            <Button Grid.Column="1" Content="Tarjeta" Style="{StaticResource BotonPrimario}" Height="64" FontSize="20"
+            <!-- Métodos de pago -->
+            <Grid Grid.Row="2" Margin="0,8,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Button Grid.Column="0" Content="Tarjeta Ley" Style="{StaticResource BotonPrimario}" Height="64" FontSize="20"
+                    Margin="0,0,7,0" Command="{Binding TarjetaLeyCommand}" />
+                <Button Grid.Column="1" Content="Efectivo" Style="{StaticResource BotonPrimario}" Height="64" FontSize="20"
+                    Margin="7,0" Command="{Binding EfectivoCommand}" />
+                <Button Grid.Column="2" Content="Tarjeta" Style="{StaticResource BotonPrimario}" Height="64" FontSize="20"
                     Margin="7,0,0,0" Command="{Binding TarjetaCommand}" />
+            </Grid>
         </Grid>
     </Grid>
 </UserControl>

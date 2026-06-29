@@ -4,6 +4,7 @@
              xmlns:vm="clr-namespace:FuenteSodasKioskoWpf.ViewModels"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:mah="http://metro.mahapps.com/winfx/xaml/controls"
              mc:Ignorable="d"
              d:DataContext="{d:DesignInstance Type=vm:CustomizeViewModel}">
 
@@ -76,7 +77,7 @@
                                                         <ColumnDefinition Width="Auto" />
                                                         <ColumnDefinition Width="Auto" />
                                                     </Grid.ColumnDefinitions>
-                                                    <CheckBox Grid.Column="0" IsChecked="{Binding Seleccionada}"
+                                                    <CheckBox Grid.Column="0" Style="{x:Null}" IsChecked="{Binding Seleccionada}"
                                                               VerticalAlignment="Center" />
                                                     <TextBlock Grid.Column="1" Text="{Binding Texto}" VerticalAlignment="Center"
                                                                FontSize="15" Margin="8,0,0,0" />

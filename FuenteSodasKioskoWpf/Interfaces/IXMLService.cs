@@ -1,4 +1,5 @@
-﻿using System;
+﻿using FuenteSodasKioskoWpf.Models;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -9,5 +10,15 @@ namespace FuenteSodasKioskoWpf.Interfaces
     public interface IXMLService
     {
         Task<string> EnviarPagoAsync();
+        Task<(int RequestID, int ResponseCode)> LoginPOS();
+        Task<(int RequestID, int ResponseCode)> SignOffPOS();
+        Task<(int RequestID, int ResponseCode)> AddCart(IEnumerable<LineaPedido> lineas);
+        Task<(decimal Total, int ResponseCode)> GetTotal();
+        Task<(int RequestID, int ResponseCode)> PayCash(decimal Amount);
+        Task<(int RequestID, int ResponseCode)> PayCard(string Identifier, decimal Amount, string Description);
+        Task<(int RequestID, int ResponseCode)> PayCardLey();
+        Task<(int RequestID, int ResponseCode)> CardEmployee(string NumberEmployee);
+
+
     }
 }

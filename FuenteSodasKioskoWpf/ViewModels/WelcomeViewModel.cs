@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using FuenteSodasKioskoWpf.Interfaces;
 using FuenteSodasKioskoWpf.Models;
 using FuenteSodasKioskoWpf.Services;
 using FuenteSodasKioskoWpf.Views;
@@ -31,7 +32,7 @@ public partial class WelcomeViewModel : BaseViewModel
                 Marca.Logo);
         }
     }
-    public ImageBrush? Background => _background.GetBackgroundBrush(nameof(WelcomeView));
+    public ImageBrush? Background => _background.GetBackgroundBrushWindows(nameof(WelcomeView));
 
     [ObservableProperty] private Marca marca = new();
 

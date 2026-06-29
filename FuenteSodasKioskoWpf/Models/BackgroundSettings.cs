@@ -11,5 +11,6 @@ namespace FuenteSodasKioskoWpf.Models
         public string ImagesFolder { get; set; } = "Images";
         public string StretchMode { get; set; } = "UniformToFill";
         public Dictionary<string, string> Windows { get; set; } = new();
+        public Dictionary<string, string> Backgrounds { get; set; } = new();
     }
 }
