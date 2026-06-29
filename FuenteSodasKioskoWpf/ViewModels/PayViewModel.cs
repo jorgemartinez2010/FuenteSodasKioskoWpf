@@ -67,6 +67,8 @@ public partial class PayViewModel : BaseViewModel
                 }
                 else
                 {
+                    BackgroundImage = _background.GetBackgroundBrushWindows(nameof(PayView));
+                    MostrarContenido = true;
                     MessageBox.Show($"Error al procesar el pago en efectivo. Intente nuevamente.", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
                     IsBusy = false;
                     return;
@@ -83,7 +85,8 @@ public partial class PayViewModel : BaseViewModel
                 }
                 else
                 {
-                    _nav.NavegarNuevo<PayViewModel>();
+                    BackgroundImage = _background.GetBackgroundBrushWindows(nameof(PayView));
+                    MostrarContenido = true;
                     MessageBox.Show($"Error al procesar el pago con tarjeta. Intente nuevamente.", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
                     IsBusy = false;
                     return;
@@ -100,7 +103,8 @@ public partial class PayViewModel : BaseViewModel
                 }
                 else
                 {
-                    _nav.NavegarNuevo<PayViewModel>();
+                    BackgroundImage = _background.GetBackgroundBrushWindows(nameof(PayView));
+                    MostrarContenido = true;
                     MessageBox.Show($"Error al procesar el pago con tarjeta Ley. Intente nuevamente.", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
                     IsBusy = false;
                     return;
