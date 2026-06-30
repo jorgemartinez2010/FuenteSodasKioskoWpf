@@ -1,7 +1,8 @@
+using FuenteSodasKioskoWpf.Models;
 using System;
 using System.Collections.ObjectModel;
+using System.Diagnostics;
 using System.Linq;
-using FuenteSodasKioskoWpf.Models;
 
 namespace FuenteSodasKioskoWpf.Services;
 
@@ -13,8 +14,18 @@ public class CartService
     public event Action? CarritoCambiado;
 
     public int TotalPiezas => Lineas.Sum(l => l.Cantidad);
-    public decimal Total; //=> Lineas.Sum(l => l.Importe);
+    private decimal _total;
+    public decimal Total
+    {
+        get => _total;
+        set
+        {
+            if (_total == value) return;
 
+            _total = value;
+            CarritoCambiado?.Invoke();
+        }
+    }
     public void Agregar(LineaPedido linea) { Lineas.Add(linea); Notificar(); }
     public void Quitar(LineaPedido linea) { Lineas.Remove(linea); Notificar(); }
 

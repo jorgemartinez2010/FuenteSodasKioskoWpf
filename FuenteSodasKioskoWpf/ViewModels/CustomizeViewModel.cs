@@ -57,7 +57,6 @@ public partial class CustomizeViewModel : BaseViewModel
             Grupos.Add(gvm);
         }
     }
-
     [RelayCommand] private void Mas() => Cantidad++;
     [RelayCommand] private void Menos() { if (Cantidad > 1) Cantidad--; }
 
@@ -86,8 +85,11 @@ public partial class CustomizeViewModel : BaseViewModel
             Imagen = Imagen
         });
 
-        if (Origen is not null) 
+        if (Origen is MenuViewModel origenVm)
+        {
+            origenVm.OnCarritoCambiado();
             _nav.Mostrar(Origen);
+        }
     }
     [RelayCommand]
     private void Regresar()

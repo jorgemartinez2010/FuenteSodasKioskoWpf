@@ -13,7 +13,7 @@ using System.Windows.Media;
 
 namespace FuenteSodasKioskoWpf.ViewModels;
 
-public partial class MenuViewModel : BaseViewModel, IDisposable
+public partial class MenuViewModel : BaseViewModel
 {
     private readonly IMenuRepository _repo;
     private readonly ImageService _imageService;
@@ -53,6 +53,8 @@ public partial class MenuViewModel : BaseViewModel, IDisposable
                 Marca.Logo);
         }
     }
+    private bool PuedeEjecutar() => !IsBusy;
+
     public MenuViewModel(IMenuRepository repo, ImageService imageService, CartService carrito, NavigationService nav, BackgroundService background, IXMLService xmlService)
     {
         _repo = repo;
@@ -62,9 +64,10 @@ public partial class MenuViewModel : BaseViewModel, IDisposable
         _background = background;
         _carrito.CarritoCambiado += OnCarritoCambiado;
         _xmlService = xmlService;
+        Debug.WriteLine($"MenuVM CartService: {_carrito.GetHashCode()}");
     }
 
-    private void OnCarritoCambiado()
+    public void OnCarritoCambiado()
     {
         OnPropertyChanged(nameof(TotalPiezas));
         OnPropertyChanged(nameof(TotalCarritoTexto));
@@ -74,8 +77,9 @@ public partial class MenuViewModel : BaseViewModel, IDisposable
 
     public override async Task LoadAsync()
     {
-        Marca = await _repo.ObtenerMarcaAsync();
+        IsBusy = true; 
 
+        Marca = await _repo.ObtenerMarcaAsync();
         Categorias.Clear();
         var result = await _repo.GetCategoriesAndSubCategories(2, "");
         if (result.IsSuccess)
@@ -85,6 +89,8 @@ public partial class MenuViewModel : BaseViewModel, IDisposable
         }
         IsLoadingCategories = false;
         await CargarCategoriaAsync(CategoriaTransKey);
+
+        IsBusy = false;
         OnCarritoCambiado();
     }
 
@@ -104,7 +110,8 @@ public partial class MenuViewModel : BaseViewModel, IDisposable
             await SeleccionarSubcategoriaAsync(Subcategorias[0]);
     }
 
-    [RelayCommand(AllowConcurrentExecutions = true)]
+    //[RelayCommand(AllowConcurrentExecutions = true)]
+    [RelayCommand(CanExecute = nameof(PuedeEjecutar))]
     private async Task SeleccionarSubcategoriaAsync(SubcategoriaItemViewModel sub)
     {
         if (sub is null) return;
@@ -234,7 +241,7 @@ public partial class MenuViewModel : BaseViewModel, IDisposable
     }
 
     [RelayCommand]
-    private async Task AgregarAsync(ProductoItemViewModel item)
+    private void Agregar(ProductoItemViewModel item)
     {
         if (item is null) return;
 
@@ -249,7 +256,7 @@ public partial class MenuViewModel : BaseViewModel, IDisposable
         item.Cantidad = 1;
     }
     [RelayCommand]
-    private async Task AgregarUnoDirecto(ProductoItemViewModel item)
+    private void AgregarUnoDirecto(ProductoItemViewModel item)
     {
         if (item is null) return;
 
@@ -264,7 +271,6 @@ public partial class MenuViewModel : BaseViewModel, IDisposable
             vm.Origen = this;
         });
         item.Cantidad = 1;
-
     }
     [RelayCommand] private void Mas(ProductoItemViewModel item) { if (item is not null) item.Cantidad++; }
     [RelayCommand] private void Menos(ProductoItemViewModel item) { if (item is not null && item.Cantidad > 1) item.Cantidad--; }
@@ -303,9 +309,5 @@ public partial class MenuViewModel : BaseViewModel, IDisposable
             Debug.WriteLine($"Excepción en LoadAsync: {ex.Message}");
         }
 
-    }
-    public void Dispose()
-    {
-        _carrito.CarritoCambiado -= OnCarritoCambiado; // se desuscribe
     }
 }
