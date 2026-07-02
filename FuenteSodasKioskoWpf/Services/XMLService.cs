@@ -1,15 +1,18 @@
 ﻿using Azure.Core;
 using FuenteSodasKioskoWpf.Interfaces;
 using FuenteSodasKioskoWpf.Models;
+using FuenteSodasKioskoWpf.Models.Response;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.IO;
 using System.Linq;
 using System.Net.Sockets;
 using System.Text;
 using System.Text.Json;
 using System.Threading.Tasks;
 using System.Xml.Linq;
+using System.Xml.Serialization;
 
 namespace FuenteSodasKioskoWpf.Services
 {
@@ -139,7 +142,7 @@ namespace FuenteSodasKioskoWpf.Services
 
             return (requestId, responseCode);
         }
-        public async Task<(int RequestID, int ResponseCode)> AddCart(IEnumerable<LineaPedido> lineas)
+        public async Task<AddCartResponse> AddCart(IEnumerable<LineaPedido> lineas)
         {
             var xml = new XDocument();
             try
@@ -180,9 +183,14 @@ namespace FuenteSodasKioskoWpf.Services
             }
 
             var respuesta = await EnviarXml(xml);
-            int requestId = (int)respuesta.Descendants("RequestID").First();
-            int responseCode = (int)respuesta.Descendants("ResponseCode").First();
-            return (requestId, responseCode);
+            
+            var serializer = new XmlSerializer(typeof(AddCartResponse));
+
+            using var reader = new StringReader(respuesta.ToString());
+
+            var data = (AddCartResponse)serializer.Deserialize(reader)!;
+
+            return data;
         }
         public async Task<(decimal Total, int ResponseCode)> GetTotal()
         {

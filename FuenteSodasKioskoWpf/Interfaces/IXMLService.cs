@@ -1,4 +1,5 @@
 ﻿using FuenteSodasKioskoWpf.Models;
+using FuenteSodasKioskoWpf.Models.Response;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -12,7 +13,7 @@ namespace FuenteSodasKioskoWpf.Interfaces
         Task<string> EnviarPagoAsync();
         Task<(int RequestID, int ResponseCode)> LoginPOS();
         Task<(int RequestID, int ResponseCode)> SignOffPOS();
-        Task<(int RequestID, int ResponseCode)> AddCart(IEnumerable<LineaPedido> lineas);
+        Task<AddCartResponse> AddCart(IEnumerable<LineaPedido> lineas);
         Task<(decimal Total, int ResponseCode)> GetTotal();
         Task<(int RequestID, int ResponseCode)> PayCash(decimal Amount);
         Task<(int RequestID, int ResponseCode)> PayCard(string Identifier, decimal Amount, string Description);

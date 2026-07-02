@@ -27,15 +27,14 @@ namespace FuenteSodasKioskoWpf.Services
         {
             try
             {
-                var (requestId, responseCode) = await _xml.AddCart(_cart.Lineas);
-                bool exito = responseCode == 0;
+                var result = await _xml.AddCart(_cart.Lineas);
+                bool exito = result.AddCartResult.ResponseCode == 0;
 
-                var (Total, responseCodeTotal) = await _xml.GetTotal();
-                if (responseCodeTotal == 0)
+                if (exito)
                 {
-                    _cart.Total = Total;
+                    _cart.Total = result.AddCartResult.TransactionTotals.Total;
                 }
-                SincronizacionCompletada?.Invoke(exito, responseCode); // ← notifica a quien escuche
+                //SincronizacionCompletada?.Invoke(exito, responseCode); // ← notifica a quien escuche
             }
             catch (Exception ex)
             {
