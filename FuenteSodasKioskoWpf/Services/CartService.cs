@@ -12,7 +12,7 @@ public class CartService
     public ObservableCollection<LineaPedido> Lineas { get; } = new();
 
     public event Action? CarritoCambiado;
-
+    public event Action? TotalPosActualizado;
     public int TotalPiezas => Lineas.Sum(l => l.Cantidad);
     private decimal _total;
     public decimal Total
@@ -23,7 +23,7 @@ public class CartService
             if (_total == value) return;
 
             _total = value;
-            CarritoCambiado?.Invoke();
+            TotalPosActualizado?.Invoke();
         }
     }
     public void Agregar(LineaPedido linea) { Lineas.Add(linea); Notificar(); }

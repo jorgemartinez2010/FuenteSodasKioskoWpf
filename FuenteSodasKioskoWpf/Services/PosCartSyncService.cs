@@ -23,26 +23,33 @@ namespace FuenteSodasKioskoWpf.Services
             _cart.CarritoCambiado += OnCarritoCambiado;
         }
 
+        private readonly SemaphoreSlim _semaforo = new(1, 1);
+        private bool _pausado;
+
+        public void Pausar() => _pausado = true;
+        public void Reanudar() => _pausado = false;
+
         private async void OnCarritoCambiado()
         {
+            if (_pausado) return;
+            if (!_cart.Lineas.Any()) return;
+
+            if (!await _semaforo.WaitAsync(0)) return; // ← si ya está procesando, ignorar
             try
             {
                 var result = await _xml.AddCart(_cart.Lineas);
-                bool exito = result.AddCartResult.ResponseCode == 0;
-
-                if (exito)
-                {
+                if (result.AddCartResult.ResponseCode == 0)
                     _cart.Total = result.AddCartResult.TransactionTotals.Total;
-                }
-                //SincronizacionCompletada?.Invoke(exito, responseCode); // ← notifica a quien escuche
             }
             catch (Exception ex)
             {
                 Debug.WriteLine($"[POS] Excepción: {ex.Message}");
-                SincronizacionCompletada?.Invoke(false, -1);
+            }
+            finally
+            {
+                _semaforo.Release();
             }
         }
-
         protected virtual void Dispose(bool disposing)
         {
             if (!_disposed)

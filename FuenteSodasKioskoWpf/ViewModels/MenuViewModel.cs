@@ -64,10 +64,14 @@ public partial class MenuViewModel : BaseViewModel
         _nav = nav;
         _background = background;
         _carrito.CarritoCambiado += OnCarritoCambiado;
+        _carrito.TotalPosActualizado += OnTotalActualizado;
         _xmlService = xmlService;
         _callbackViewModel = callbackViewModel;
     }
-
+    private void OnTotalActualizado()
+    {
+        OnPropertyChanged(nameof(PagarTexto));
+    }
     public void OnCarritoCambiado()
     {
         OnPropertyChanged(nameof(TotalPiezas));
@@ -92,7 +96,6 @@ public partial class MenuViewModel : BaseViewModel
         await CargarCategoriaAsync(CategoriaTransKey);
 
         IsBusy = false;
-        OnCarritoCambiado();
     }
 
     private async Task CargarCategoriaAsync(string categoriaTransKey)
