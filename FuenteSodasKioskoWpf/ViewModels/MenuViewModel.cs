@@ -21,6 +21,7 @@ public partial class MenuViewModel : BaseViewModel
     private readonly NavigationService _nav;
     private readonly BackgroundService _background;
     private readonly IXMLService _xmlService;
+    private readonly CallbackViewModel _callbackViewModel;
     private CancellationTokenSource? _ctsProductos;
     private CancellationTokenSource? _ctsImagenes;
 
@@ -52,10 +53,10 @@ public partial class MenuViewModel : BaseViewModel
                 "imagenes_productos",
                 Marca.Logo);
         }
-    }
+    } 
     private bool PuedeEjecutar() => !IsBusy;
 
-    public MenuViewModel(IMenuRepository repo, ImageService imageService, CartService carrito, NavigationService nav, BackgroundService background, IXMLService xmlService)
+    public MenuViewModel(IMenuRepository repo, ImageService imageService, CartService carrito, NavigationService nav, BackgroundService background, IXMLService xmlService, CallbackViewModel callbackViewModel)
     {
         _repo = repo;
         _imageService = imageService;
@@ -64,7 +65,7 @@ public partial class MenuViewModel : BaseViewModel
         _background = background;
         _carrito.CarritoCambiado += OnCarritoCambiado;
         _xmlService = xmlService;
-        Debug.WriteLine($"MenuVM CartService: {_carrito.GetHashCode()}");
+        _callbackViewModel = callbackViewModel;
     }
 
     public void OnCarritoCambiado()
@@ -288,26 +289,30 @@ public partial class MenuViewModel : BaseViewModel
     [RelayCommand]
     private async Task TarjBeneficiosAsync()
     {
+        // 1. Capturar número de empleado
         var dlg = new CardBeneficiosDialog { Owner = Application.Current.MainWindow };
         if (dlg.ShowDialog() != true) return;
 
         try
         {
-            var (requestId, responseCode) = await _xmlService.CardEmployee(dlg.Pin);
-            if (responseCode == 0)
+            // 2. Enviar AddCustomer — CallbackViewModel maneja las ventanas intermedias
+            var result = await _xmlService.AddCustomer(dlg.Pin, _callbackViewModel);
+
+            if (result.AddCustomerResult.ResponseCode == 0)
             {
-                dlg.Close();
+                // Cliente validado correctamente
+                var nombre = result.AddCustomerResult.CustomerInfo.Name;
+                // continuar flujo de pago...
             }
             else
             {
-                MessageBox.Show("Numero empleado incorrecto",
-                "Salida", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show("Número de empleado incorrecto",
+                    "Error", MessageBoxButton.OK, MessageBoxImage.Warning);
             }
         }
         catch (Exception ex)
         {
-            Debug.WriteLine($"Excepción en LoadAsync: {ex.Message}");
+            Debug.WriteLine($"Excepción en TarjBeneficiosAsync: {ex.Message}");
         }
-
     }
 }

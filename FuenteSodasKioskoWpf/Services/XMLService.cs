@@ -1,6 +1,7 @@
 ﻿using Azure.Core;
 using FuenteSodasKioskoWpf.Interfaces;
 using FuenteSodasKioskoWpf.Models;
+using FuenteSodasKioskoWpf.Models.Request;
 using FuenteSodasKioskoWpf.Models.Response;
 using System;
 using System.Collections.Generic;
@@ -50,6 +51,104 @@ namespace FuenteSodasKioskoWpf.Services
             XmlLogger.Log("RESPUESTA", XDocument.Parse(respuesta)); // log de lo que se recibe
 
             return XDocument.Parse(respuesta);
+        }
+        private static async Task SendXml(NetworkStream stream, XDocument xml)
+        {
+            byte[] data = Encoding.UTF8.GetBytes(xml.ToString());
+            await stream.WriteAsync(data, 0, data.Length);
+        }
+
+        private static async Task<XDocument> ReceiveXml(NetworkStream stream)
+        {
+            byte[] buffer = new byte[8192];
+            int bytes = await stream.ReadAsync(buffer);
+
+            string xml = Encoding.UTF8.GetString(buffer, 0, bytes);
+
+            return XDocument.Parse(xml);
+        }
+        public async Task<AddCustomerResponse> AddCustomer(string numeroEmpleado, ICallbackHandler handler)
+        {
+            var xml = new XDocument(
+                new XElement("AddCustomer",
+                    new XElement("AddCustomerRequest",
+                        new XElement("ParameterExtension", ""),
+                        new XElement("RequestID", "107"),
+                        new XElement("TipoDescuento", "ED"),
+                        new XElement("CustomerIdentifier",
+                            new XElement("CustomerID", numeroEmpleado),
+                            new XElement("Type", ""),
+                            new XElement("ExpirationDate",
+                                new XElement("Date", "")
+                            )
+                        )
+                    )
+                )
+            );
+
+            XmlLogger.Log("ENVIO", xml);
+            byte[] datos = Encoding.UTF8.GetBytes(xml.ToString());
+
+            using TcpClient client = new();
+            await client.ConnectAsync(Ip, int.Parse(Puerto));
+            using NetworkStream stream = client.GetStream();
+
+            await stream.WriteAsync(datos, 0, datos.Length);
+
+            // Loop: leer mensajes hasta recibir AddCustomerResponse
+            byte[] buffer = new byte[4096];
+            while (true)
+            {
+                int bytesRead = await stream.ReadAsync(buffer);
+                string texto = Encoding.UTF8.GetString(buffer, 0, bytesRead);
+                var xmlRespuesta = XDocument.Parse(texto);
+                XmlLogger.Log("RESPUESTA", xmlRespuesta);
+
+                var rootName = xmlRespuesta.Root?.Name.LocalName;
+
+                if (rootName == "AddCustomerResponse")
+                {
+                    handler.CerrarVentana(); // ← cerrar ventana al terminar
+                    var serializer = new XmlSerializer(typeof(AddCustomerResponse));
+                    using var reader = new StringReader(texto);
+                    return (AddCustomerResponse)serializer.Deserialize(reader)!;
+                }
+
+                if (rootName == "Callback")
+                {
+                    Debug.WriteLine($"[XML Callback raw]: {texto}"); // ← aquí, antes de deserializar
+
+                    // Deserializar el Callback
+                    var serializer = new XmlSerializer(typeof(CallbackRequest));
+                    using var reader = new StringReader(texto);
+                    Debug.WriteLine(texto);
+                    var callbackRequest = (CallbackRequest)serializer.Deserialize(reader)!;
+
+                    //CallbackReq es null aqui
+
+                    // Delegar al handler (ViewModel) y esperar respuesta del usuario
+                    var fieldData = await handler.ManejarAsync(callbackRequest.CallbackReq);
+
+                    // Construir y enviar CallbackResponse al POS
+                    var callbackResponse = new XDocument(
+                        new XElement("CallbackResponse",
+                            new XElement("CallbackResult",
+                                new XElement("ID", callbackRequest.CallbackReq.ID),
+                                new XElement("RequestType", "GENERICCALLBACK"),
+                                new XElement("CallbackData",
+                                    new XElement("FieldID", "0"),
+                                    new XElement("FieldData", fieldData),
+                                    new XElement("Secure", "false")
+                                )
+                            )
+                        )
+                    );
+
+                    XmlLogger.Log("ENVIO", callbackResponse);
+                    byte[] respBytes = Encoding.UTF8.GetBytes(callbackResponse.ToString());
+                    await stream.WriteAsync(respBytes, 0, respBytes.Length);
+                }
+            }
         }
         public async Task<string> EnviarPagoAsync()
         {
@@ -350,7 +449,7 @@ namespace FuenteSodasKioskoWpf.Services
             }
 
             var respuesta = await EnviarXml(xml);
-
+            Debug.WriteLine(respuesta);
             int requestId = (int)respuesta.Descendants("RequestID").First();
             int responseCode = (int)respuesta.Descendants("ResponseCode").First();
 

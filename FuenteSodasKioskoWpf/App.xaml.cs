@@ -99,5 +99,6 @@ public partial class App : Application
         s.AddTransient<CustomizeViewModel>();
         s.AddTransient<CartViewModel>();
         s.AddTransient<PayViewModel>();
+        s.AddTransient<CallbackViewModel>();
     }
 }
