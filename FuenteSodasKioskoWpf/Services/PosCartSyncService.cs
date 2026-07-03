@@ -34,7 +34,7 @@ namespace FuenteSodasKioskoWpf.Services
             if (_pausado) return;
             if (!_cart.Lineas.Any()) return;
 
-            if (!await _semaforo.WaitAsync(0)) return; // ← si ya está procesando, ignorar
+            if (!await _semaforo.WaitAsync(0)) return;
             try
             {
                 var result = await _xml.AddCart(_cart.Lineas);

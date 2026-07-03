@@ -44,7 +44,7 @@ public partial class PayViewModel : BaseViewModel
 
     [RelayCommand(CanExecute = nameof(PuedeEjecutar))]
     private Task Efectivo() => ConfirmarAsync(new PaymentMethod(
-        EstadoProcesando: null,
+        EstadoProcesando: PayStatus.ProcesandoEfectivo,
         Ejecutar: () => _xmlService.PayCash(_carrito.Total),
         MensajeError: "Error al procesar el pago en efectivo. Intente nuevamente."
     ));
@@ -96,9 +96,10 @@ public partial class PayViewModel : BaseViewModel
                 BackgroundImage = _background.GetBackgroundBrush("PayCard");
                 break;
             case PayStatus.ProcesandoEfectivo:
-                MostrarContenido = false;
+                MostrarContenido = true;
                 break;
             case PayStatus.Exitoso:
+                MostrarContenido = false;
                 BackgroundImage = _background.GetBackgroundBrush("PayResume");
                 await Task.Delay(1500);
                 break;
