@@ -4,17 +4,16 @@
         xmlns:local="clr-namespace:FuenteSodasKioskoWpf.Views"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        WindowStyle="None"
-        ResizeMode="NoResize"
-        WindowStartupLocation="CenterOwner"
-        ShowInTaskbar="False"
-        Topmost="True"
-        Width="500" Height="600"
-        Background="{StaticResource FondoBrush}">
 
-    <Grid>
+Width="500" Height="600"
+
+        >
+    <!--Topmost="True"         ShowInTaskbar="False"           AllowsTransparency="True"
+        WindowStyle="None"   WindowState="Maximized"    Background="#AA000000">-->
+
+    <Border Width="500" Height="600" Background="{StaticResource FondoBrush}" CornerRadius="20" BorderThickness="2">
         <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center"
-                    Width="400">
+                    Width="450">
 
             <!-- Prompt -->
             <TextBlock Text="{Binding Prompt}"
@@ -24,7 +23,7 @@
                        Margin="0,0,0,24"/>
 
             <!-- ONSCREENMESSAGE -->
-            <Button Content="Continuar"
+            <Button Content="Aceptar"
                     Visibility="{Binding EsMensaje, Converter={StaticResource BooleanToVisibilityConverter}}"
                     Command="{Binding ContinuarCommand}"
                     Style="{StaticResource BotonPrimario}"/>
@@ -74,7 +73,7 @@
                                Foreground="{StaticResource TextoBrush}"/>
                 </Border>
 
-                <Grid Margin="10">
+                <Grid Margin="0">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="3*" />
                         <ColumnDefinition Width="1.4*" />
@@ -100,7 +99,7 @@
                         <Button Content="Borrar"
                 Command="{Binding BorrarCommand}"
                 Style="{StaticResource BotonTeclado}"
-                                Background="DarkGray"
+                                Background="#696969"
                 Margin="4"/>
 
                         <Button Content="0"
@@ -110,8 +109,8 @@
                 Margin="4"/>
 
                         <Button Content="Retro"
-                Command="{Binding RetroCommand}"
-                                Background="DarkGray"
+                Command="{Binding RetrocederCommand}"
+                                Background="#696969"
                 Style="{StaticResource BotonTeclado}"
                 Margin="4"/>
                     </UniformGrid>
@@ -124,22 +123,39 @@
                         </Grid.RowDefinitions>
 
                         <Button Grid.Row="0"
-                Content="✖&#10;Cancelar"
                 Command="{Binding CancelarCommand}"
                 Background="#C93B3B"
                 Foreground="White"
                 FontSize="24"
-                Margin="4"/>
-    
+                Margin="4">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="*"/>
+                                    <RowDefinition Height="*"/>
+                                </Grid.RowDefinitions>
+                                <Label Grid.Row="0" Content="✖" FontSize="24" Foreground="White" HorizontalContentAlignment="Center"/>
+                                <Label Grid.Row="1" Content="Cancelar" FontSize="24" Foreground="White" HorizontalAlignment="Center"/>
+                            </Grid>
+                        </Button>
+
                         <Button Grid.Row="1"
-                Content="✔&#10;Ingresar"
                 Command="{Binding ConfirmarNumericoCommand}"
                 Background="#9DB83B"
                 Foreground="White"
                 FontSize="24"
-                Margin="4"/>
+                Margin="4">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="*"/>
+                                    <RowDefinition Height="*"/>
+                                </Grid.RowDefinitions>
+                                <Label Grid.Row="0" Content="✔" FontSize="24" Foreground="White" HorizontalContentAlignment="Center"/>
+                                <Label Grid.Row="1" Content="Ingresar" FontSize="24" Foreground="White" HorizontalAlignment="Center"/>
+                            </Grid>
+                        </Button>
+
                     </Grid>
-                </Grid>
+                    </Grid>
             </StackPanel>
 
             <!-- CHOICE -->
@@ -158,5 +174,5 @@
             </ItemsControl>
 
         </StackPanel>
-    </Grid>
+    </Border>
 </Window>

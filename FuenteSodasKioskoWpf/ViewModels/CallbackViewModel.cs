@@ -59,54 +59,64 @@ namespace FuenteSodasKioskoWpf.ViewModels
         }
         public async Task<string> ManejarAsync(CallbackRequestBody callback)
         {
-            _tcs = new TaskCompletionSource<string>();
-
-            var dataField = callback.DataFieldList?.DataFields?.FirstOrDefault();
-            var dataType = InferirDataType(callback); // ← reemplaza la línea anterior
-
-            await Application.Current.Dispatcher.InvokeAsync(() =>
+            try
             {
-                Debug.WriteLine($"[Callback] XML completo: {callback}");
-                Debug.WriteLine($"[Callback] dataField: {dataField?.DataType} Label:{dataField?.Label}");
-                // Reset explícito antes de actualizar
-                EsMensaje = false;
-                EsNumerico = false;
-                EsOpcion = false;
-                Debug.WriteLine($"[Callback] Reset — EsMensaje:{EsMensaje} EsNumerico:{EsNumerico}");
+                _tcs = new TaskCompletionSource<string>();
 
-                Opciones.Clear();
-                InputUsuario = string.Empty;
+                var dataField = callback.DataFieldList?.DataFields?.FirstOrDefault();
+                var dataType = InferirDataType(callback); // ← reemplaza la línea anterior
 
-                Prompt = callback.Prompt;
-                Label = dataField?.Label ?? string.Empty;
-
-                EsMensaje = dataType == "ONSCREENMESSAGE";
-                EsNumerico = dataType == "NUMERIC";
-                EsOpcion = dataType == "CHOICE";
-                Debug.WriteLine($"[Callback] Tipo:{dataType} — EsMensaje:{EsMensaje} EsNumerico:{EsNumerico} EsOpcion:{EsOpcion}");
-                Debug.WriteLine($"[Callback] Prompt:{Prompt}");
-                if (EsOpcion && dataField?.UserSelections is not null)
-                    foreach (var s in dataField.UserSelections)
-                        Opciones.Add(s);
-
-                if (_ventanaActiva is null || !_ventanaActiva.IsVisible)
+                await Application.Current.Dispatcher.InvokeAsync(() =>
                 {
-                    _ventanaActiva = new CallbackWindow(this)
+                    Debug.WriteLine($"[Callback] XML completo: {callback}");
+                    Debug.WriteLine($"[Callback] dataField: {dataField?.DataType} Label:{dataField?.Label}");
+                    // Reset explícito antes de actualizar
+                    EsMensaje = false;
+                    EsNumerico = false;
+                    EsOpcion = false;
+                    Debug.WriteLine($"[Callback] Reset — EsMensaje:{EsMensaje} EsNumerico:{EsNumerico}");
+
+                    Opciones.Clear();
+                    InputUsuario = string.Empty;
+
+                    Prompt = callback.Prompt;
+                    Label = dataField?.Label ?? string.Empty;
+
+                    EsMensaje = dataType == "ONSCREENMESSAGE";
+                    EsNumerico = dataType == "NUMERIC";
+                    EsOpcion = dataType == "CHOICE";
+                    Debug.WriteLine($"[Callback] Tipo:{dataType} — EsMensaje:{EsMensaje} EsNumerico:{EsNumerico} EsOpcion:{EsOpcion}");
+                    Debug.WriteLine($"[Callback] Prompt:{Prompt}");
+                    if (EsOpcion && dataField?.UserSelections is not null)
+                        foreach (var s in dataField.UserSelections)
+                            Opciones.Add(s);
+
+                    if (_ventanaActiva is null || !_ventanaActiva.IsVisible)
                     {
-                        Owner = Application.Current.MainWindow
-                    };
-                    _ventanaActiva.Show();
-                }
+                        _ventanaActiva = new CallbackWindow(this)
+                        {
+                            Owner = Application.Current.MainWindow
+                        };
+                        _ventanaActiva.Show();
+                    }
 
-                // Bloquear ventana principal
-                Application.Current.MainWindow.IsEnabled = false;
-                _ventanaActiva.Topmost = true;
-            });
+                    // Bloquear ventana principal
+                    Application.Current.MainWindow.IsEnabled = false;
+                    _ventanaActiva.Topmost = true;
+                });
 
-            var resultado = await _tcs.Task;
+                var resultado = await _tcs.Task;
 
-            // Re-habilitar ventana principal solo cuando termina el flujo completo
-            return resultado;
+                // Re-habilitar ventana principal solo cuando termina el flujo completo
+                return resultado;
+            }
+            finally
+            {
+                await Application.Current.Dispatcher.InvokeAsync(() =>
+                {
+                    Application.Current.MainWindow.IsEnabled = true;
+                });
+            }
         }
 
         // ONSCREENMESSAGE — botón Continuar
@@ -121,16 +131,26 @@ namespace FuenteSodasKioskoWpf.ViewModels
         private void Borrar()
         {
             if (InputUsuario.Length > 0)
+                InputUsuario = string.Empty;
+        }
+        [RelayCommand]
+        private void Retroceder()
+        {
+            if (InputUsuario.Length > 0)
                 InputUsuario = InputUsuario[..^1];
         }
-
         [RelayCommand]
         private void ConfirmarNumerico()
         {
             if (string.IsNullOrEmpty(InputUsuario)) return;
             _tcs?.TrySetResult(InputUsuario);
         }
-
+        [RelayCommand]
+        private void Cancelar()
+        {
+            _tcs?.TrySetResult("Continuar");
+            CerrarVentana();
+        }
         // CHOICE — usuario selecciona una opción
         [RelayCommand]
         private void SeleccionarOpcion(UserSelection opcion) =>

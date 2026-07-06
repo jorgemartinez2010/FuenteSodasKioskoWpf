@@ -124,8 +124,6 @@ namespace FuenteSodasKioskoWpf.Services
                     Debug.WriteLine(texto);
                     var callbackRequest = (CallbackRequest)serializer.Deserialize(reader)!;
 
-                    //CallbackReq es null aqui
-
                     // Delegar al handler (ViewModel) y esperar respuesta del usuario
                     var fieldData = await handler.ManejarAsync(callbackRequest.CallbackReq);
 
