@@ -7,9 +7,9 @@
 
 Width="500" Height="600"
 
-        >
-    <!--Topmost="True"         ShowInTaskbar="False"           AllowsTransparency="True"
-        WindowStyle="None"   WindowState="Maximized"    Background="#AA000000">-->
+        
+    Topmost="True"         ShowInTaskbar="False"           AllowsTransparency="True"
+        WindowStyle="None"   WindowState="Maximized"    Background="#AA000000">
 
     <Border Width="500" Height="600" Background="{StaticResource FondoBrush}" CornerRadius="20" BorderThickness="2">
         <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center"
@@ -53,9 +53,9 @@ Width="500" Height="600"
                     <Button Content="7" Command="{Binding DigitoCommand}" CommandParameter="7" Style="{StaticResource BotonRedondo}" Margin="4"/>
                     <Button Content="8" Command="{Binding DigitoCommand}" CommandParameter="8" Style="{StaticResource BotonRedondo}" Margin="4"/>
                     <Button Content="9" Command="{Binding DigitoCommand}" CommandParameter="9" Style="{StaticResource BotonRedondo}" Margin="4"/>
-                    <Button Content="⌫"  Command="{Binding BorrarCommand}"          Style="{StaticResource BotonContorno}"  Margin="4"/>
+                    <Button Content="Borrar"  Command="{Binding BorrarCommand}"          Style="{StaticResource BotonContorno}"  Margin="4"/>
                     <Button Content="0" Command="{Binding DigitoCommand}" CommandParameter="0" Style="{StaticResource BotonRedondo}" Margin="4"/>
-                    <Button Content="✓"  Command="{Binding ConfirmarNumericoCommand}" Style="{StaticResource BotonRedondo}"  Margin="4"/>
+                    <Button Content="Aceptar"  Command="{Binding ConfirmarNumericoCommand}" Style="{StaticResource BotonRedondo}"  Margin="4"/>
                 </UniformGrid>
             </StackPanel>
 
@@ -125,6 +125,7 @@ Width="500" Height="600"
                         <Button Grid.Row="0"
                 Command="{Binding CancelarCommand}"
                 Background="#C93B3B"
+                                Cursor="Hand"
                 Foreground="White"
                 FontSize="24"
                 Margin="4">
@@ -142,6 +143,7 @@ Width="500" Height="600"
                 Command="{Binding ConfirmarNumericoCommand}"
                 Background="#9DB83B"
                 Foreground="White"
+                                Cursor="Hand"
                 FontSize="24"
                 Margin="4">
                             <Grid>
@@ -166,6 +168,7 @@ Width="500" Height="600"
                         <Button Content="{Binding SelectionDescription}"
                                 Command="{Binding DataContext.SeleccionarOpcionCommand,
                                           RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                Cursor="Hand"
                                 CommandParameter="{Binding}"
                                 Style="{StaticResource BotonPrimario}"
                                 Margin="0,6"/>

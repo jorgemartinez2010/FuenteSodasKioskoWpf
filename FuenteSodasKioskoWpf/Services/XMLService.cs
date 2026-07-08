@@ -93,59 +93,61 @@ namespace FuenteSodasKioskoWpf.Services
             await client.ConnectAsync(Ip, int.Parse(Puerto));
             using NetworkStream stream = client.GetStream();
 
-            await stream.WriteAsync(datos, 0, datos.Length);
-
-            // Loop: leer mensajes hasta recibir AddCustomerResponse
-            byte[] buffer = new byte[4096];
-            while (true)
+            try
             {
-                int bytesRead = await stream.ReadAsync(buffer);
-                string texto = Encoding.UTF8.GetString(buffer, 0, bytesRead);
-                var xmlRespuesta = XDocument.Parse(texto);
-                XmlLogger.Log("RESPUESTA", xmlRespuesta);
+                await stream.WriteAsync(datos, 0, datos.Length);
 
-                var rootName = xmlRespuesta.Root?.Name.LocalName;
-
-                if (rootName == "AddCustomerResponse")
+                byte[] buffer = new byte[4096];
+                while (true)
                 {
-                    handler.CerrarVentana(); // ← cerrar ventana al terminar
-                    var serializer = new XmlSerializer(typeof(AddCustomerResponse));
-                    using var reader = new StringReader(texto);
-                    return (AddCustomerResponse)serializer.Deserialize(reader)!;
+                    int bytesRead = await stream.ReadAsync(buffer);
+                    string texto = Encoding.UTF8.GetString(buffer, 0, bytesRead);
+                    XmlLogger.Log("RESPUESTA", texto);
+                    var xmlRespuesta = XDocument.Parse(texto);
+                    var rootName = xmlRespuesta.Root?.Name.LocalName;
+
+                    if (rootName == "AddCustomerResponse")
+                    {
+                        var serializer = new XmlSerializer(typeof(AddCustomerResponse));
+                        using var reader = new StringReader(texto);
+                        return (AddCustomerResponse)serializer.Deserialize(reader)!;
+                    }
+
+                    if (rootName == "Callback")
+                    {
+                        var serializer = new XmlSerializer(typeof(CallbackRequest));
+                        using var reader = new StringReader(texto);
+                        var callbackRequest = (CallbackRequest)serializer.Deserialize(reader)!;
+
+                        // Si el usuario cancela aquí, esto lanza OperationCanceledException
+                        var fieldData = await handler.ManejarAsync(callbackRequest.CallbackReq);
+
+                        var callbackResponse = new XDocument(
+                                                new XElement("CallbackResponse",
+                                                    new XElement("CallbackResult",
+                                                        new XElement("ID", callbackRequest.CallbackReq.ID),
+                                                        new XElement("RequestType", "GENERICCALLBACK"),
+                                                        new XElement("CallbackData",
+                                                            new XElement("FieldID", "0"),
+                                                            new XElement("FieldData", fieldData),
+                                                            new XElement("Secure", "false")
+                                                        )
+                                                    )
+                                                )
+                                            );
+                        byte[] respBytes = Encoding.UTF8.GetBytes(callbackResponse.ToString());
+                        await stream.WriteAsync(respBytes, 0, respBytes.Length);
+                    }
                 }
-
-                if (rootName == "Callback")
-                {
-                    Debug.WriteLine($"[XML Callback raw]: {texto}"); // ← aquí, antes de deserializar
-
-                    // Deserializar el Callback
-                    var serializer = new XmlSerializer(typeof(CallbackRequest));
-                    using var reader = new StringReader(texto);
-                    Debug.WriteLine(texto);
-                    var callbackRequest = (CallbackRequest)serializer.Deserialize(reader)!;
-
-                    // Delegar al handler (ViewModel) y esperar respuesta del usuario
-                    var fieldData = await handler.ManejarAsync(callbackRequest.CallbackReq);
-
-                    // Construir y enviar CallbackResponse al POS
-                    var callbackResponse = new XDocument(
-                        new XElement("CallbackResponse",
-                            new XElement("CallbackResult",
-                                new XElement("ID", callbackRequest.CallbackReq.ID),
-                                new XElement("RequestType", "GENERICCALLBACK"),
-                                new XElement("CallbackData",
-                                    new XElement("FieldID", "0"),
-                                    new XElement("FieldData", fieldData),
-                                    new XElement("Secure", "false")
-                                )
-                            )
-                        )
-                    );
-
-                    XmlLogger.Log("ENVIO", callbackResponse);
-                    byte[] respBytes = Encoding.UTF8.GetBytes(callbackResponse.ToString());
-                    await stream.WriteAsync(respBytes, 0, respBytes.Length);
-                }
+            }
+            catch (OperationCanceledException)
+            {
+                // El usuario canceló: no hay AddCustomerResponse que devolver
+                throw;
+            }
+            finally
+            {
+                handler.CerrarVentana();
             }
         }
         public async Task<string> EnviarPagoAsync()
@@ -184,7 +186,6 @@ namespace FuenteSodasKioskoWpf.Services
             var doc = XDocument.Parse(respuesta);
             return respuesta;
         }
-
         public async Task<(int RequestID, int ResponseCode)> LoginPOS()
         {
             var xml = new XDocument();
@@ -280,7 +281,7 @@ namespace FuenteSodasKioskoWpf.Services
             }
 
             var respuesta = await EnviarXml(xml);
-            
+
             var serializer = new XmlSerializer(typeof(AddCartResponse));
 
             using var reader = new StringReader(respuesta.ToString());

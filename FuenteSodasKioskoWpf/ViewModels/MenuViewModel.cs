@@ -55,6 +55,7 @@ public partial class MenuViewModel : BaseViewModel
         }
     } 
     private bool PuedeEjecutar() => !IsBusy;
+    private bool CanOpenCardBeneficios() => HayItems;
 
     public MenuViewModel(IMenuRepository repo, ImageService imageService, CartService carrito, NavigationService nav, BackgroundService background, IXMLService xmlService, CallbackViewModel callbackViewModel)
     {
@@ -289,7 +290,39 @@ public partial class MenuViewModel : BaseViewModel
     }
 
     [RelayCommand] private void Regresar() => _nav.NavegarNuevo<WelcomeViewModel>();
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(CanOpenCardBeneficios))]
+    //private async Task TarjBeneficiosAsync()
+    //{
+    //    // 1. Capturar número de empleado
+    //    var dlg = new CardBeneficiosDialog { Owner = Application.Current.MainWindow };
+    //    if (dlg.ShowDialog() != true) return;
+
+    //    try
+    //    {
+    //        // 2. Enviar AddCustomer — CallbackViewModel maneja las ventanas intermedias
+    //        var result = await _xmlService.AddCustomer(dlg.Pin, _callbackViewModel);
+
+    //        if (result.AddCustomerResult.ResponseCode == 0)
+    //        {
+    //            // Cliente validado correctamente
+    //            var resultTotal = await _xmlService.GetTotal();
+    //            _carrito.Total = resultTotal.Total;
+    //            _carrito.MarcarBeneficiosValidados(true);
+
+    //            //var nombre = result.AddCustomerResult.CustomerInfo.Name;
+    //            // continuar flujo de pago...
+    //        }
+    //        else
+    //        {
+    //            MessageBox.Show("Número de empleado incorrecto",
+    //                "Error", MessageBoxButton.OK, MessageBoxImage.Warning);
+    //        }
+    //    }
+    //    catch (Exception ex)
+    //    {
+    //        Debug.WriteLine($"Excepción en TarjBeneficiosAsync: {ex.Message}");
+    //    }
+    //}
     private async Task TarjBeneficiosAsync()
     {
         // 1. Capturar número de empleado
@@ -301,21 +334,22 @@ public partial class MenuViewModel : BaseViewModel
             // 2. Enviar AddCustomer — CallbackViewModel maneja las ventanas intermedias
             var result = await _xmlService.AddCustomer(dlg.Pin, _callbackViewModel);
 
-            if (result.AddCustomerResult.ResponseCode == 0)
+            if(result.AddCustomerResult.ResponseCode == 0)
             {
-                // Cliente validado correctamente
-                var nombre = result.AddCustomerResult.CustomerInfo.Name;
-                // continuar flujo de pago...
+                var resultTotal = await _xmlService.GetTotal();
+                _carrito.Total = resultTotal.Total;
+                _carrito.MarcarBeneficiosValidados(true);
             }
-            else
-            {
-                MessageBox.Show("Número de empleado incorrecto",
-                    "Error", MessageBoxButton.OK, MessageBoxImage.Warning);
-            }
+        }
+        catch (OperationCanceledException)
+        {
+            // El usuario canceló el flujo de callback
+            // No hacemos nada más — simplemente no se validan beneficios
         }
         catch (Exception ex)
         {
-            Debug.WriteLine($"Excepción en TarjBeneficiosAsync: {ex.Message}");
+            // Errores de red/TCP/parseo — considera loggear y mostrar mensaje al usuario
+            Debug.WriteLine($"[TarjBeneficiosAsync] Error: {ex}");
         }
     }
 }

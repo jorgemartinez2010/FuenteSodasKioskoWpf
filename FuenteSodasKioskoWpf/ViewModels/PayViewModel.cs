@@ -29,6 +29,7 @@ public partial class PayViewModel : BaseViewModel
     [NotifyCanExecuteChangedFor(nameof(TarjetaCommand))]
     private bool _isBusy = false;
     private bool PuedeEjecutar() => !IsBusy;
+    private bool PuedePagarConTarjetaLey() => _carrito.BeneficiosValidados && !IsBusy;
 
     public ObservableCollection<LineaPedido> Lineas => _carrito.Lineas;
     public string TotalTexto => _carrito.Total.ToString("C2");
@@ -55,7 +56,7 @@ public partial class PayViewModel : BaseViewModel
         Ejecutar: () => _xmlService.PayCard("CreditIdentifier", _carrito.Total, "CREDIT"),
         MensajeError: "Error al procesar el pago con tarjeta. Intente nuevamente."
     ));
-    [RelayCommand(CanExecute = nameof(PuedeEjecutar))]
+    [RelayCommand(CanExecute = nameof(PuedePagarConTarjetaLey))]
     private Task TarjetaLey() => ConfirmarAsync(new PaymentMethod(
         EstadoProcesando: PayStatus.ProcesandoTarjeta,
         Ejecutar: () => _xmlService.PayCard("TCLEYIdentifier", _carrito.Total, "\t\t"),

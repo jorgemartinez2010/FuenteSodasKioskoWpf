@@ -10,7 +10,9 @@ namespace FuenteSodasKioskoWpf.Services;
 public class CartService
 {
     public ObservableCollection<LineaPedido> Lineas { get; } = new();
+    public bool BeneficiosValidados { get; private set; }
 
+    public event Action? BeneficiosValidadosCambiado;
     public event Action? CarritoCambiado;
     public event Action? TotalPosActualizado;
     public int TotalPiezas => Lineas.Sum(l => l.Cantidad);
@@ -26,6 +28,11 @@ public class CartService
             TotalPosActualizado?.Invoke();
         }
     }
+    public void MarcarBeneficiosValidados(bool exitoso)
+    {
+        BeneficiosValidados = exitoso;
+        BeneficiosValidadosCambiado?.Invoke();
+    }
     public void Agregar(LineaPedido linea) { Lineas.Add(linea); Notificar(); }
     public void Quitar(LineaPedido linea) { Lineas.Remove(linea); Notificar(); }
 
@@ -40,6 +47,9 @@ public class CartService
         bool habiaItems = Lineas.Any();
         Lineas.Clear();
         if (habiaItems) Notificar(); // solo notifica si había algo que limpiar
+        if (BeneficiosValidados)
+            BeneficiosValidados = false;
+
     }
 
     public void Notificar() => CarritoCambiado?.Invoke();
