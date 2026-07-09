@@ -126,7 +126,7 @@ public class SqlMenuRepository : IMenuRepository
                     cmd.Parameters.Add(new SqlParameter("@Fin", 100));
                     cmd.Parameters.Add(new SqlParameter("@mtrigger", MTrigger));
                     cmd.Parameters.Add(new SqlParameter("@descripcion", ""));
-
+                    //Agregar log de tiempos de carga de sp e imagenes
                     using (SqlDataReader reader = await cmd.ExecuteReaderAsync())
                     {
                         if (!reader.HasRows)

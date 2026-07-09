@@ -63,7 +63,7 @@ public class KioskService
         }
         else
         {
-            MessageBox.Show("PIN incorrecto. No se puede salir del kiosko.",
+			KioskMessageBox.Show("PIN incorrecto. No se puede salir del kiosko.",
                 "Salida", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
     }

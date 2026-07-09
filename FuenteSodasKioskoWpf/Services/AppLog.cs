@@ -32,7 +32,21 @@ public static class AppLog
         }
         catch { /* el logger nunca debe lanzar */ }
     }
-
+    public static void Registrar(string contexto, string mensaje)
+    {
+        try
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(RutaLog)!);
+            var sb = new StringBuilder();
+            sb.AppendLine("=======================================");
+            sb.AppendLine($"Fecha:    {DateTime.Now:yyyy-MM-dd HH:mm:ss}");
+            sb.AppendLine($"Contexto: {contexto}");
+            sb.AppendLine(mensaje);
+            sb.AppendLine();
+            File.AppendAllText(RutaLog, sb.ToString());
+        }
+        catch { /* el logger nunca debe lanzar */ }
+    }
     /// <summary>Registra manejadores globales de excepciones no controladas.</summary>
     public static void RegistrarManejadoresGlobales()
     {
@@ -60,7 +74,7 @@ public static class AppLog
             var app = Application.Current;
             if (app is null) return;
             app.Dispatcher.Invoke(() =>
-                MessageBox.Show(
+                KioskMessageBox.Show(
                     $"{ex.Message}\n\nEl detalle técnico se guardó en:\n{RutaLog}",
                     "Ocurrió un error", MessageBoxButton.OK, MessageBoxImage.Error));
         }

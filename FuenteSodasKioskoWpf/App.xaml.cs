@@ -15,21 +15,10 @@ namespace FuenteSodasKioskoWpf;
 public partial class App : Application
 {
     public static IServiceProvider Services { get; private set; } = null!;
+    private FocusGuardService? _focusGuard;
 
     protected override void OnStartup(StartupEventArgs e)
     {
-        AppDomain.CurrentDomain.UnhandledException += (s, ex) =>
-        {
-            File.WriteAllText("crash_log.txt", ex.ExceptionObject.ToString());
-        };
-
-        DispatcherUnhandledException += (s, ex) =>
-        {
-            File.WriteAllText("crash_log.txt", ex.Exception.ToString());
-            ex.Handled = true;
-        };
-
-
         base.OnStartup(e);
 
         // Cultura: pesos mexicanos en formatos de moneda.
@@ -50,6 +39,9 @@ public partial class App : Application
             AppLog.MostrarEnPantalla(args.Exception);
             args.Handled = true; // evita el cierre abrupto
         };
+
+        _focusGuard = new FocusGuardService();
+        _focusGuard.Iniciar();
 
         // Inyección de dependencias.
         var sc = new ServiceCollection();

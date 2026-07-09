@@ -87,7 +87,13 @@ public partial class MenuViewModel : BaseViewModel
 
         Marca = await _repo.ObtenerMarcaAsync();
         Categorias.Clear();
+        var watch = System.Diagnostics.Stopwatch.StartNew();
         var result = await _repo.GetCategoriesAndSubCategories(2, "");
+        watch.Stop();
+        var elapsedMs = watch.ElapsedMilliseconds;
+
+        AppLog.Registrar("Tiempo de consulta de categorías en la base de datos", $"Tiempo de carga: {elapsedMs} ms");
+
         if (result.IsSuccess)
         {
             foreach (var c in result.Data)
@@ -104,7 +110,13 @@ public partial class MenuViewModel : BaseViewModel
         CategoriaTransKey = categoriaTransKey;
         Subcategorias.Clear();
 
+        var watch = System.Diagnostics.Stopwatch.StartNew();
         var result = await _repo.GetCategoriesAndSubCategories(5, categoriaTransKey);
+        watch.Stop();
+        var elapsedMs = watch.ElapsedMilliseconds;
+
+        AppLog.Registrar("Tiempo de consulta de subcategorías en la base de datos", $"Tiempo de carga: {elapsedMs} ms");
+
         if (!result.IsSuccess) return;
 
         foreach (var s in result.Data)
@@ -148,7 +160,12 @@ public partial class MenuViewModel : BaseViewModel
 
         try
         {
+            var watch = System.Diagnostics.Stopwatch.StartNew();
             var result = await _repo.GetProducts(1, CategoriaTransKey, tokenProductos);
+            watch.Stop();
+            var elapsedMs = watch.ElapsedMilliseconds;
+
+            AppLog.Registrar("Tiempo de consulta de productos en la base de datos", $"Tiempo de carga: {elapsedMs} ms");
 
             // Si ya cancelaron esta carga, no actualizar UI
             if (tokenProductos.IsCancellationRequested) return;
@@ -170,6 +187,10 @@ public partial class MenuViewModel : BaseViewModel
         catch (OperationCanceledException)
         {
             Debug.WriteLine($"[Menu] Carga cancelada → {sub.TransKey}");
+        }
+        catch (Exception ex)
+        {
+            AppLog.Registrar("MenuViewModel", ex);
         }
         finally
         {
@@ -204,6 +225,7 @@ public partial class MenuViewModel : BaseViewModel
             catch (OperationCanceledException) { }
             catch (Exception ex)
             {
+                AppLog.Registrar("MenuViewModel", ex);
                 System.Diagnostics.Debug.WriteLine(
                     $"[Subcategoria] Error {sub.TransKey}: {ex.Message}");
             }
@@ -211,7 +233,10 @@ public partial class MenuViewModel : BaseViewModel
         });
 
         try { await Task.WhenAll(tareas); }
-        catch (OperationCanceledException) { }
+        catch (OperationCanceledException) { }catch (Exception ex)
+        {
+            AppLog.Registrar("MenuViewModel", ex);
+        }
 
         System.Diagnostics.Debug.WriteLine("[ImageService] Subcategorías completadas.");
     }
@@ -235,6 +260,10 @@ public partial class MenuViewModel : BaseViewModel
         catch (OperationCanceledException)
         {
             System.Diagnostics.Debug.WriteLine("[ImageService] Descarga productos cancelada.");
+        }
+        catch (Exception ex)
+        {
+            AppLog.Registrar("MenuViewModel", ex);
         }
     }
 
@@ -291,38 +320,6 @@ public partial class MenuViewModel : BaseViewModel
 
     [RelayCommand] private void Regresar() => _nav.NavegarNuevo<WelcomeViewModel>();
     [RelayCommand(CanExecute = nameof(CanOpenCardBeneficios))]
-    //private async Task TarjBeneficiosAsync()
-    //{
-    //    // 1. Capturar número de empleado
-    //    var dlg = new CardBeneficiosDialog { Owner = Application.Current.MainWindow };
-    //    if (dlg.ShowDialog() != true) return;
-
-    //    try
-    //    {
-    //        // 2. Enviar AddCustomer — CallbackViewModel maneja las ventanas intermedias
-    //        var result = await _xmlService.AddCustomer(dlg.Pin, _callbackViewModel);
-
-    //        if (result.AddCustomerResult.ResponseCode == 0)
-    //        {
-    //            // Cliente validado correctamente
-    //            var resultTotal = await _xmlService.GetTotal();
-    //            _carrito.Total = resultTotal.Total;
-    //            _carrito.MarcarBeneficiosValidados(true);
-
-    //            //var nombre = result.AddCustomerResult.CustomerInfo.Name;
-    //            // continuar flujo de pago...
-    //        }
-    //        else
-    //        {
-    //            MessageBox.Show("Número de empleado incorrecto",
-    //                "Error", MessageBoxButton.OK, MessageBoxImage.Warning);
-    //        }
-    //    }
-    //    catch (Exception ex)
-    //    {
-    //        Debug.WriteLine($"Excepción en TarjBeneficiosAsync: {ex.Message}");
-    //    }
-    //}
     private async Task TarjBeneficiosAsync()
     {
         // 1. Capturar número de empleado
@@ -349,7 +346,8 @@ public partial class MenuViewModel : BaseViewModel
         catch (Exception ex)
         {
             // Errores de red/TCP/parseo — considera loggear y mostrar mensaje al usuario
-            Debug.WriteLine($"[TarjBeneficiosAsync] Error: {ex}");
+            AppLog.Registrar("MenuViewModel", ex);
+            AppLog.MostrarEnPantalla(ex);
         }
     }
 }

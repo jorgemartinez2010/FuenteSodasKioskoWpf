@@ -148,13 +148,6 @@ namespace FuenteSodasKioskoWpf.ViewModels
         private void SeleccionarOpcion(UserSelection opcion) =>
             _tcs?.TrySetResult(opcion.SelectionKey);
 
-        private void Resolver(string valor)
-        {
-            InputUsuario = string.Empty;
-            _tcs?.TrySetResult(valor);
-            // No cerramos la ventana — se reutiliza para el siguiente Callback
-        }
-
         // Llamar esto cuando termine el flujo completo (AddCustomerResponse recibido)
         public void CerrarVentana()
         {

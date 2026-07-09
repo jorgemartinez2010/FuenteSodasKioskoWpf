@@ -47,20 +47,20 @@ public partial class PayViewModel : BaseViewModel
     private Task Efectivo() => ConfirmarAsync(new PaymentMethod(
         EstadoProcesando: PayStatus.ProcesandoEfectivo,
         Ejecutar: () => _xmlService.PayCash(_carrito.Total),
-        MensajeError: "Error al procesar el pago en efectivo. Intente nuevamente."
+        MensajeError: "No se pudo procesar el pago en efectivo. Intente nuevamente."
     ));
 
     [RelayCommand(CanExecute = nameof(PuedeEjecutar))]
     private Task Tarjeta() => ConfirmarAsync(new PaymentMethod(
         EstadoProcesando: PayStatus.ProcesandoTarjeta,
         Ejecutar: () => _xmlService.PayCard("CreditIdentifier", _carrito.Total, "CREDIT"),
-        MensajeError: "Error al procesar el pago con tarjeta. Intente nuevamente."
+        MensajeError: "No se pudo procesar el pago con tarjeta. Intente nuevamente."
     ));
     [RelayCommand(CanExecute = nameof(PuedePagarConTarjetaLey))]
     private Task TarjetaLey() => ConfirmarAsync(new PaymentMethod(
         EstadoProcesando: PayStatus.ProcesandoTarjeta,
         Ejecutar: () => _xmlService.PayCard("TCLEYIdentifier", _carrito.Total, "\t\t"),
-        MensajeError: "Error al procesar el pago con tarjeta Ley. Intente nuevamente."
+        MensajeError: "No se pudo procesar el pago con tarjeta Ley. Intente nuevamente."
     ));
     /// <summary>
     /// confirma, vacía el carrito y vuelve al inicio.
@@ -81,7 +81,7 @@ public partial class PayViewModel : BaseViewModel
         else
         {
             await AplicarEstadoVisual(PayStatus.Error);
-            MessageBox.Show(metodo.MensajeError, "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+            KioskMessageBox.Show(metodo.MensajeError, "No se proceso el pago", MessageBoxButton.OK, MessageBoxImage.Warning);
             IsBusy = false;
             return;
         }

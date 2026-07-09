@@ -135,6 +135,7 @@ namespace FuenteSodasKioskoWpf.Services
                                                     )
                                                 )
                                             );
+                        XmlLogger.Log("ENVIO", callbackResponse.ToString());
                         byte[] respBytes = Encoding.UTF8.GetBytes(callbackResponse.ToString());
                         await stream.WriteAsync(respBytes, 0, respBytes.Length);
                     }

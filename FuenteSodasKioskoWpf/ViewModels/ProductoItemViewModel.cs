@@ -31,7 +31,13 @@ public partial class ProductoItemViewModel : ObservableObject
     }
     private async Task InicializarAsync(Product producto)
     {
+        var watch = System.Diagnostics.Stopwatch.StartNew();
         Imagen = await _imagenes.ImagenProductoAsync(producto.upc);
+        watch.Stop();
+        var elapsedMs = watch.ElapsedMilliseconds;
+
+        AppLog.Registrar($"Tiempo de carga de imagen del producto {producto.BDescripcion}", $"Tiempo de carga: {elapsedMs} ms");
+
     }
     /// <summary>
     /// Llamar este método desde el ViewModel padre después de crear la lista.
@@ -44,15 +50,6 @@ public partial class ProductoItemViewModel : ObservableObject
             System.Diagnostics.Debug.WriteLine($"[Producto] {Producto.upc} → ya tiene imagen, skip");
             return;
         }
-
-        var sw = System.Diagnostics.Stopwatch.StartNew();
-        System.Diagnostics.Debug.WriteLine($"[Producto] {Producto.upc} → buscando...");
-
         Imagen = await _imagenes.ImagenProductoAsync(Producto.upc, esCaja: false);
-
-        sw.Stop();
-        System.Diagnostics.Debug.WriteLine(
-            $"[Producto] {Producto.upc} → {(Imagen == null ? "sin imagen" : "OK")} " +
-            $"en {sw.ElapsedMilliseconds}ms");
     }
 }
