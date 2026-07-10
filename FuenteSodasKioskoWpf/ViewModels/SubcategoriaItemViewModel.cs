@@ -18,7 +18,7 @@ public partial class SubcategoriaItemViewModel : ObservableObject
     public string Nombre => Subcategoria.BDescripcion;
     public string TransKey => Subcategoria.BTransKey;
 
-    // ✅ Se asignan desde el ViewModel padre después de cargar los productos
+    // Se asignan desde el ViewModel padre después de cargar los productos
     public IEnumerable<string> UpcsProductos { get; set; } = Enumerable.Empty<string>();
 
     public SubcategoriaItemViewModel(POSCodeMenuButton subcategoria, ImageService imagenes)
@@ -28,6 +28,7 @@ public partial class SubcategoriaItemViewModel : ObservableObject
 
         // Intento síncrono primero (solo local, sin red)
         _ = InicializarAsync(Subcategoria);
+
     }
     private async Task InicializarAsync(POSCodeMenuButton subcategoria)
     {
@@ -35,19 +36,11 @@ public partial class SubcategoriaItemViewModel : ObservableObject
     }
     public async Task InicializarImagenAsync(bool esCaja = false)
     {
-      //  System.Diagnostics.Debug.WriteLine(
-      //$"[Sub] InicializarImagenAsync → TransKey: {TransKey} | ");
-      //$"Imagen actual: {(_imagen == null ? "null" : "tiene imagen")} | " +
 
-      //$"UPCs: {UpcsProductos.Count()}");
-        // Si ya encontró imagen local en el constructor, no hacer nada
-        if (_imagen != null) return;
+        if (Imagen != null) return;
 
         // Buscar/descargar usando los UPCs de sus productos
         Imagen = await _imagenes.ImagenSubcategoriaAsync(TransKey, UpcsProductos, esCaja);
 
-        System.Diagnostics.Debug.WriteLine(
-    $"[Sub] Resultado → TransKey: {TransKey} | " +
-    $"Imagen: {(Imagen == null ? "null (no descargó)" : "OK ✓")}");
     }
 }

@@ -11,10 +11,9 @@ namespace FuenteSodasKioskoWpf.Services;
 public class ImageService
 {
     private readonly string _carpeta;
-    private readonly string _connectionString;
     private readonly TimeSpan _expiracion;
 
-    // ✅ HttpClient estático — una sola instancia para toda la app
+    // HttpClient estático — una sola instancia para toda la app
     private static readonly HttpClient _httpClient = new HttpClient(new HttpClientHandler
     {
         AllowAutoRedirect = false
@@ -23,15 +22,13 @@ public class ImageService
         Timeout = TimeSpan.FromSeconds(30)
     };
 
-    // ✅ Evita descargar el mismo UPC dos veces en paralelo
+    // Evita descargar el mismo UPC dos veces en paralelo
     private readonly ConcurrentDictionary<string, Task<string?>> _descargasEnCurso = new();
 
-    public string CarpetaImagenes => _carpeta;
 
     public ImageService(string connectionString, IConfiguration? config = null)
     {
         _carpeta = Path.Combine(AppContext.BaseDirectory, "imagenes_productos");
-        _connectionString = connectionString;
         Directory.CreateDirectory(_carpeta);
 
         int minutos = config?.GetValue<int>("ImagenesConfig:ExpiracionMinutos") ?? 100;
@@ -40,11 +37,6 @@ public class ImageService
         System.Diagnostics.Debug.WriteLine($"[ImageService] Carpeta: {_carpeta}");
     }
 
-    // ── Métodos públicos ──────────────────────────────────────────────
-
-    public ImageSource? ImagenProducto(string upc) => Resolver(upc);
-    public ImageSource? ImagenSubcategoria(string trigger) => Resolver(trigger);
-
     public Task<ImageSource?> ImagenProductoAsync(string upc, bool esCaja = false)
         => ResolverAsync(upc, esCaja);
 
@@ -52,43 +44,15 @@ public class ImageService
         string trigger, IEnumerable<string> upcsProductos, bool esCaja = false)
         => ResolverSubcategoriaAsync(trigger, upcsProductos, esCaja);
 
-    public void LimpiarCache()
-    {
-        foreach (var archivo in Directory.GetFiles(_carpeta, "*.jpg")
-                                         .Concat(Directory.GetFiles(_carpeta, "*.png")))
-            File.Delete(archivo);
-
-        System.Diagnostics.Debug.WriteLine("[ImageService] Caché limpiada.");
-    }
-
-    // ── Lógica interna ────────────────────────────────────────────────
-
-    private bool ImagenExpirada(string rutaLocal)
-    {
-        if (!File.Exists(rutaLocal)) return false;
-        return DateTime.Now - File.GetLastWriteTime(rutaLocal) > _expiracion;
-    }
-
-    // Síncrono — solo disco, sin red
-    private ImageSource? Resolver(string clave)
-    {
-        foreach (var ext in new[] { ".png", ".jpg", ".jpeg", ".bmp" })
-        {
-            string ruta = Path.Combine(_carpeta, clave + ext);
-            if (!File.Exists(ruta)) continue;
-            return CargarBitmap(ruta);
-        }
-        return null;
-    }
-
     // Async — disco primero, descarga si no existe o expiró
     private async Task<ImageSource?> ResolverAsync(string clave, bool esCaja)
     {
+        string upc14 = clave.PadLeft(14, '0');
+
         foreach (var ext in new[] { ".png", ".jpg", ".jpeg", ".bmp" })
         {
-            string ruta = Path.Combine(_carpeta, clave + ext);
+            string ruta = Path.Combine(_carpeta, upc14 + ext);
             if (!File.Exists(ruta)) continue;
-            if (ImagenExpirada(ruta)) { File.Delete(ruta); break; }
             return await Task.Run(() => CargarBitmap(ruta)).ConfigureAwait(false);
         }
         string? rutaDescargada = await DescargarImagenAsync(clave, esCaja).ConfigureAwait(false);
@@ -99,12 +63,12 @@ public class ImageService
     private async Task<ImageSource?> ResolverSubcategoriaAsync(
         string trigger, IEnumerable<string> upcsProductos, bool esCaja = false)
     {
+
         // 1. Imagen propia de la subcategoría en disco
         foreach (var ext in new[] { ".png", ".jpg", ".jpeg", ".bmp" })
         {
             string ruta = Path.Combine(_carpeta, trigger + ext);
             if (!File.Exists(ruta)) continue;
-            if (ImagenExpirada(ruta)) { File.Delete(ruta); break; }
 
             System.Diagnostics.Debug.WriteLine($"[Sub] {trigger} → imagen local encontrada");
             return CargarBitmap(ruta);
@@ -118,7 +82,6 @@ public class ImageService
             {
                 string ruta = Path.Combine(_carpeta, upc14 + ext);
                 if (!File.Exists(ruta)) continue;
-                if (ImagenExpirada(ruta)) { File.Delete(ruta); break; }
 
                 string rutaSub = Path.Combine(_carpeta, $"{trigger}.jpg");
                 File.Copy(ruta, rutaSub, overwrite: true);
@@ -180,6 +143,7 @@ public class ImageService
                                        StringComparison.OrdinalIgnoreCase)
                     : $"http://192.168.248.41{location}";
 
+                // Log si la redirección apunta a la imagen "Empty.SCO.jpg"
                 if (location.Contains("Empty.SCO.jpg", StringComparison.OrdinalIgnoreCase))
                     System.Diagnostics.Debug.WriteLine(
                         $"[Descarga] {upc14} → sin imagen propia, usando Empty");
@@ -196,7 +160,7 @@ public class ImageService
 
             byte[] bytes = await response.Content.ReadAsByteArrayAsync();
 
-            // ✅ Validar que sean bytes de imagen real antes de guardar
+            // Validar que sean bytes de imagen real antes de guardar
             if (!EsImagenValida(bytes))
             {
                 System.Diagnostics.Debug.WriteLine(
@@ -260,23 +224,5 @@ public class ImageService
         {
             return null;
         }
-    }
-
-    // Mantenido por si lo necesitas en el futuro
-    private async Task<string?> ObtenerUrlBaseAsync(bool esCaja)
-    {
-        if (string.IsNullOrEmpty(_connectionString)) return null;
-
-        string query = esCaja
-            ? @"SELECT val_large FROM lookup (NOLOCK) 
-                WHERE col_name = 'ImagenesFuenteSoda' AND lookup_code = '1'"
-            : @"SELECT val_large FROM lookup (NOLOCK) 
-                WHERE col_name = 'ImagenesFuenteSoda' AND lookup_code = '1' AND id_grupo = 0";
-
-        await using var connection = new SqlConnection(_connectionString);
-        await connection.OpenAsync();
-        await using var command = new SqlCommand(query, connection);
-        var result = await command.ExecuteScalarAsync();
-        return result?.ToString();
     }
 }
