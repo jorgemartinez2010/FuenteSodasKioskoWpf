@@ -46,6 +46,7 @@ public class CartService
     {
         bool habiaItems = Lineas.Any();
         Lineas.Clear();
+        Total = 0m;
         if (habiaItems) Notificar(); // solo notifica si había algo que limpiar
         if (BeneficiosValidados)
             BeneficiosValidados = false;
