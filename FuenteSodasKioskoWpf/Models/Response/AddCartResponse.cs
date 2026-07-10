@@ -16,7 +16,7 @@ namespace FuenteSodasKioskoWpf.Models.Response
 
     public class AddCartResult
     {
-        public int RequestID { get; set; }
+        public string? RequestID { get; set; }
         public int ResponseCode { get; set; }
         public TransactionTotals TransactionTotals { get; set; } = null!;
     }
