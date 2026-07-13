@@ -47,25 +47,10 @@ namespace FuenteSodasKioskoWpf.Services
             // Recibir respuesta
             byte[] buffer = new byte[4096];
             int bytesRead = await stream.ReadAsync(buffer);
-            string respuesta = Encoding.UTF8.GetString(buffer, 0, bytesRead);
-            XmlLogger.Log("RESPUESTA", XDocument.Parse(respuesta)); // log de lo que se recibe
+            var respuesta = Encoding.UTF8.GetString(buffer, 0, bytesRead);
+            XmlLogger.Log("RESPUESTA", respuesta); // log de lo que se recibe
 
             return XDocument.Parse(respuesta);
-        }
-        private static async Task SendXml(NetworkStream stream, XDocument xml)
-        {
-            byte[] data = Encoding.UTF8.GetBytes(xml.ToString());
-            await stream.WriteAsync(data, 0, data.Length);
-        }
-
-        private static async Task<XDocument> ReceiveXml(NetworkStream stream)
-        {
-            byte[] buffer = new byte[8192];
-            int bytes = await stream.ReadAsync(buffer);
-
-            string xml = Encoding.UTF8.GetString(buffer, 0, bytes);
-
-            return XDocument.Parse(xml);
         }
         public async Task<AddCustomerResponse> AddCustomer(string numeroEmpleado, ICallbackHandler handler)
         {
@@ -103,7 +88,18 @@ namespace FuenteSodasKioskoWpf.Services
                     int bytesRead = await stream.ReadAsync(buffer);
                     string texto = Encoding.UTF8.GetString(buffer, 0, bytesRead);
                     XmlLogger.Log("RESPUESTA", texto);
-                    var xmlRespuesta = XDocument.Parse(texto);
+                    var xmlRespuesta = new XDocument();
+
+                    try
+                    {
+                        xmlRespuesta = XDocument.Parse(texto);
+                        XmlLogger.Log("RESPUESTA PARSEADA", xmlRespuesta);
+                    }
+                    catch (Exception ex)
+                    {
+                        XmlLogger.Log("Error al parsear la respuesta XML en AddCustomer", ex.Message);
+                    }
+
                     var rootName = xmlRespuesta.Root?.Name.LocalName;
 
                     if (rootName == "AddCustomerResponse")
@@ -151,62 +147,18 @@ namespace FuenteSodasKioskoWpf.Services
                 handler.CerrarVentana();
             }
         }
-        public async Task<string> EnviarPagoAsync()
-        {
-            var xml = new XDocument();
-            try
-            {
-                xml = new XDocument(
-                        new XElement("Message",
-                        new XElement("From", "Cliente"),
-                        new XElement("Text", "Hola servidor"),
-                        new XElement("Timestamp", DateTime.Now)
-                )
-                );
-            }
-            catch (Exception e)
-            {
-                Debug.WriteLine(e.Message);
-            }
-            byte[] datos = Encoding.UTF8.GetBytes(xml.ToString());
-
-            using TcpClient client = new();
-            await client.ConnectAsync("127.0.0.1", 5000);
-
-            using NetworkStream stream = client.GetStream();
-            await stream.WriteAsync(datos, 0, datos.Length);
-
-            //Respuesta:
-            byte[] buffer = new byte[4096];
-
-            int bytesRead = await stream.ReadAsync(buffer);
-
-            string respuesta =
-            Encoding.UTF8.GetString(buffer, 0, bytesRead);
-
-            var doc = XDocument.Parse(respuesta);
-            return respuesta;
-        }
         public async Task<(int RequestID, int ResponseCode)> LoginPOS()
         {
-            var xml = new XDocument();
 
-            try
-            {
-                xml = new XDocument(
-                        new XElement("Initialize",
-                            new XElement("InitializeRequest",
-                                new XElement("OperatorID", "99999999"),
-                                new XElement("TerminalNumber", "99"),
-                                new XElement("Recovery", false)
-                            )
-                        )
-                );
-            }
-            catch (Exception e)
-            {
-                Debug.WriteLine(e.Message);
-            }
+            var xml = new XDocument(
+                     new XElement("Initialize",
+                         new XElement("InitializeRequest",
+                             new XElement("OperatorID", "99999999"),
+                             new XElement("TerminalNumber", "99"),
+                             new XElement("Recovery", false)
+                         )
+                     )
+             );
 
             var respuesta = await EnviarXml(xml);
 
@@ -243,7 +195,7 @@ namespace FuenteSodasKioskoWpf.Services
         }
         public async Task<AddCartResponse> AddCart(IEnumerable<LineaPedido> lineas)
         {
-            var xml = new XDocument();
+            XDocument xml;
             try
             {
                 xml = new XDocument(
@@ -278,17 +230,25 @@ namespace FuenteSodasKioskoWpf.Services
             }
             catch (Exception e)
             {
-                Debug.WriteLine(e.Message);
+                AppLog.Registrar("Error al construir el XML para AddCart", e);
+                throw;
             }
 
             var respuesta = await EnviarXml(xml);
 
-            var serializer = new XmlSerializer(typeof(AddCartResponse));
+            AddCartResponse data;
+            try
+            {
+                var serializer = new XmlSerializer(typeof(AddCartResponse));
+                using var reader = new StringReader(respuesta.ToString());
+                data = (AddCartResponse)serializer.Deserialize(reader)!;
 
-            using var reader = new StringReader(respuesta.ToString());
-
-            var data = (AddCartResponse)serializer.Deserialize(reader)!;
-
+            }
+            catch (Exception e)
+            {
+                AppLog.Registrar("Error al deserializar la respuesta de AddCart", e);
+                throw;
+            }
             return data;
         }
         public async Task<(decimal Total, int ResponseCode)> GetTotal()
@@ -309,6 +269,7 @@ namespace FuenteSodasKioskoWpf.Services
             }
             catch (Exception e)
             {
+                AppLog.Registrar("Error al construir el XML para GetTotal", e);
                 Debug.WriteLine(e.Message);
             }
 
@@ -381,75 +342,6 @@ namespace FuenteSodasKioskoWpf.Services
 
             var respuesta = await EnviarXml(xml);
 
-            int requestId = (int)respuesta.Descendants("RequestID").First();
-            int responseCode = (int)respuesta.Descendants("ResponseCode").First();
-
-            return (requestId, responseCode);
-        }
-        public async Task<(int RequestID, int ResponseCode)> PayCardLey()
-        {
-            var xml = new XDocument();
-
-            try
-            {
-                xml = new XDocument(
-                    new XElement("AddTender",
-                        new XElement("AddTenderRequest",
-                            new XElement("ParameterExtension", ""),
-                            new XElement("OperatorID", ""),
-                            new XElement("EnableCallback", true),
-                            new XElement("RequestID", "109"),
-                            new XElement("TCLEYIdentifier",
-                                new XElement("Amount", "5.60"),
-                                new XElement("Description", "TCLEY"),
-                                new XElement("IsVoid", false)
-                            )
-                        )
-                    )
-            );
-            }
-            catch (Exception e)
-            {
-                Debug.WriteLine(e.Message);
-            }
-
-            var respuesta = await EnviarXml(xml);
-
-            int requestId = (int)respuesta.Descendants("RequestID").First();
-            int responseCode = (int)respuesta.Descendants("ResponseCode").First();
-
-            return (requestId, responseCode);
-        }
-        public async Task<(int RequestID, int ResponseCode)> CardEmployee(string NumberEmployee)
-        {
-            var xml = new XDocument();
-
-            try
-            {
-                xml = new XDocument(
-                    new XElement("AddCustomer",
-                        new XElement("AddCustomerRequest",
-                            new XElement("ParameterExtension", ""),
-                            new XElement("RequestID", "107"),
-                            new XElement("TipoDescuento", "E"),
-                            new XElement("CustomerIdentifier",
-                                new XElement("CustomerID", NumberEmployee),
-                                new XElement("Type", ""),
-                                new XElement("ExpirationDate",
-                                    new XElement("Date", "")
-                                )
-                            )
-                        )
-                    )
-                );
-            }
-            catch (Exception e)
-            {
-                Debug.WriteLine(e.Message);
-            }
-
-            var respuesta = await EnviarXml(xml);
-            Debug.WriteLine(respuesta);
             int requestId = (int)respuesta.Descendants("RequestID").First();
             int responseCode = (int)respuesta.Descendants("ResponseCode").First();
 
