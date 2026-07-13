@@ -24,6 +24,8 @@
             <Image Source="{Binding LogoPath}" Stretch="Uniform" Width="200" />
             <!--<TextBlock Text="{Binding Marca.NombreNegocio}" HorizontalAlignment="Center"
                        FontSize="44" FontWeight="Bold" Foreground="{StaticResource PrimarioBrush}" />-->
+            <TextBlock Text="V2.2.1" HorizontalAlignment="Center" Margin="0,6,0,0"
+                       FontSize="12" FontWeight="Bold" Foreground="{StaticResource PrimarioBrush}" />
             <TextBlock Text="{Binding Marca.TituloBienvenida}" HorizontalAlignment="Center" Margin="0,12,0,0"
                        FontSize="26" FontWeight="Bold" Foreground="{StaticResource PrimarioOscuroBrush}" />
             <TextBlock Text="{Binding Marca.SubtituloBienvenida}" HorizontalAlignment="Center" Margin="0,6,0,0"
