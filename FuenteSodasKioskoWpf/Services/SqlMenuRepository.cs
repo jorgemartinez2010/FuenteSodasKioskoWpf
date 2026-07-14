@@ -1,3 +1,4 @@
+using ControlzEx.Standard;
 using FuenteSodasKioskoWpf.Interfaces;
 using FuenteSodasKioskoWpf.Models;
 using FuenteSodasKioskoWpf.Utilities;
@@ -6,6 +7,8 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Data;
+using System.Diagnostics;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace FuenteSodasKioskoWpf.Services;
@@ -93,29 +96,20 @@ public class SqlMenuRepository : IMenuRepository
         //}
         //return new Marca();
     }
-
-    public async Task<IReadOnlyList<Categoria>> ObtenerCategoriasAsync()
-    {
-        var lista = new List<Categoria>();
-        using var con = await AbrirAsync();
-        using var cmd = new SqlCommand(
-            "SELECT TransKey, Descripcion FROM dbo.Categorias ORDER BY Orden", con);
-
-        using var r = await cmd.ExecuteReaderAsync();
-        while (await r.ReadAsync())
-            lista.Add(new Categoria { TransKey = r.GetString(0), Descripcion = r.GetString(1) });
-        return lista;
-    }
     public async Task<Result<ObservableCollection<POSCodeMenuButton>>> GetCategoriesAndSubCategories(int Tipo, string MTrigger)
     {
         string message = "";
-        ObservableCollection<POSCodeMenuButton> allButtons = new ObservableCollection<POSCodeMenuButton>();
-
+        List<POSCodeMenuButton> allButtons = new();
         try
         {
             using (SqlConnection conn = new SqlConnection(_connectionString))
             {
                 await conn.OpenAsync();
+
+                using (var setCmd = new SqlCommand("SET ARITHABORT ON;", conn))
+                {
+                    await setCmd.ExecuteNonQueryAsync();
+                }
 
                 using (SqlCommand cmd = new SqlCommand("SP_OBTEN_MENUFUENTESODAS", conn))
                 {
@@ -126,7 +120,7 @@ public class SqlMenuRepository : IMenuRepository
                     cmd.Parameters.Add(new SqlParameter("@Fin", 100));
                     cmd.Parameters.Add(new SqlParameter("@mtrigger", MTrigger));
                     cmd.Parameters.Add(new SqlParameter("@descripcion", ""));
-                    //Agregar log de tiempos de carga de sp e imagenes
+
                     using (SqlDataReader reader = await cmd.ExecuteReaderAsync())
                     {
                         if (!reader.HasRows)
@@ -145,7 +139,7 @@ public class SqlMenuRepository : IMenuRepository
                     }
                 }
             }
-            return Result<ObservableCollection<POSCodeMenuButton>>.Success(allButtons);
+            return Result<ObservableCollection<POSCodeMenuButton>>.Success(new ObservableCollection<POSCodeMenuButton>(allButtons));
         }
         catch (SqlException ex)
         {
@@ -173,23 +167,28 @@ public class SqlMenuRepository : IMenuRepository
     public async Task<Result<ObservableCollection<Product>>> GetProducts(int Tipo, string MTrigger, CancellationToken cancellationToken = default)
     {
         string message = "";
-        ObservableCollection<Product> allButtons = new ObservableCollection<Product>();
-
+        List<Product> allButtons = new();
         try
         {
             using (SqlConnection conn = new SqlConnection(_connectionString))
             {
-                await conn.OpenAsync();
+                await conn.OpenAsync(cancellationToken);
 
-                using (SqlCommand cmd = new SqlCommand("SP_OBTEN_MENUFUENTESODAS", conn))
+                using (var setCmd = new SqlCommand("SET ARITHABORT ON;", conn))
                 {
-                    cmd.CommandType = CommandType.StoredProcedure;
+                    await setCmd.ExecuteNonQueryAsync(cancellationToken);
+                }
+                using (SqlCommand cmd = new SqlCommand(
+                    "EXEC dbo.SP_OBTEN_MENUFUENTESODAS " +
+                    "@Tipo, @Inicio, @Fin, @mtrigger, @descripcion WITH RECOMPILE", conn))
+                {
+                    cmd.CommandType = CommandType.Text;
                     cmd.CommandTimeout = 20;
-                    cmd.Parameters.Add(new SqlParameter("@Tipo", Tipo));
-                    cmd.Parameters.Add(new SqlParameter("@Inicio", 1));
-                    cmd.Parameters.Add(new SqlParameter("@Fin", 100));
-                    cmd.Parameters.Add(new SqlParameter("@mtrigger", MTrigger));
-                    cmd.Parameters.Add(new SqlParameter("@descripcion", ""));
+                    cmd.Parameters.Add("@Tipo", SqlDbType.SmallInt).Value = Tipo;
+                    cmd.Parameters.Add("@Inicio", SqlDbType.SmallInt).Value = 1;
+                    cmd.Parameters.Add("@Fin", SqlDbType.SmallInt).Value = 100;
+                    cmd.Parameters.Add("@mtrigger", SqlDbType.VarChar, 2).Value = MTrigger;
+                    cmd.Parameters.Add("@descripcion", SqlDbType.VarChar, 30).Value = "";
 
                     using (SqlDataReader reader = await cmd.ExecuteReaderAsync(cancellationToken))
                     {
@@ -200,8 +199,8 @@ public class SqlMenuRepository : IMenuRepository
                         {
                             var product = new Product
                             {
-                                upc = reader["upc"]?.ToString(),
-                                BDescripcion = reader["description"]?.ToString(),
+                                upc = reader["upc"]?.ToString() ?? string.Empty,
+                                BDescripcion = reader["description"]?.ToString() ?? string.Empty,
                                 normal_price = Convert.ToDecimal(reader["normal_price"]),
                                 special = Convert.ToDecimal(reader["Special"]),
                                 Special2 = (double)Convert.ToDecimal(reader["Special2"])
@@ -212,7 +211,8 @@ public class SqlMenuRepository : IMenuRepository
                     }
                 }
             }
-            return Result<ObservableCollection<Product>>.Success(allButtons);
+            return Result<ObservableCollection<Product>>
+                .Success(new ObservableCollection<Product>(allButtons));
         }
         catch (SqlException ex)
         {
@@ -320,93 +320,4 @@ public class SqlMenuRepository : IMenuRepository
 
         return Result<MenuModifiersResponse>.Failure(message);
     }
-
-    public async Task<IReadOnlyList<Subcategoria>> ObtenerSubcategoriasAsync(string categoriaTransKey)
-    {
-        var lista = new List<Subcategoria>();
-        using var con = await AbrirAsync();
-        using var cmd = new SqlCommand(
-            "SELECT TransKey, Descripcion FROM dbo.Subcategorias WHERE CategoriaTransKey = @cat ORDER BY Orden", con);
-        cmd.Parameters.AddWithValue("@cat", categoriaTransKey);
-
-        using var r = await cmd.ExecuteReaderAsync();
-        while (await r.ReadAsync())
-            lista.Add(new Subcategoria { TransKey = r.GetString(0), Descripcion = r.GetString(1) });
-        return lista;
-    }
-
-    public async Task<IReadOnlyList<Producto>> ObtenerProductosAsync(string subcategoriaTrigger)
-    {
-        var lista = new List<Producto>();
-        using var con = await AbrirAsync();
-        using var cmd = new SqlCommand(
-            @"SELECT Upc, Description, NormalPrice, Special, Special2, RowNumber
-              FROM dbo.Productos WHERE [Trigger] = @t ORDER BY RowNumber", con);
-        cmd.Parameters.AddWithValue("@t", subcategoriaTrigger);
-
-        using var r = await cmd.ExecuteReaderAsync();
-        while (await r.ReadAsync())
-        {
-            lista.Add(new Producto
-            {
-                Upc = r.GetString(0),
-                Description = r.GetString(1),
-                NormalPrice = r.GetDecimal(2),
-                Special = r.GetDecimal(3),
-                Special2 = r.GetDecimal(4),
-                RowNumber = r.GetInt32(5),
-                Trigger = subcategoriaTrigger
-            });
-        }
-        return lista;
-    }
-
-    public async Task<IReadOnlyList<GrupoPersonalizacion>> ObtenerGruposAsync(string trigger)
-    {
-        var lista = new List<GrupoPersonalizacion>();
-        using var con = await AbrirAsync();
-        using var cmd = new SqlCommand(
-            @"SELECT * FROM tblPOSMenuFuenteSodasCab WHERE MTrigger= @t", con);
-        cmd.Parameters.AddWithValue("@t", trigger);
-
-        using var r = await cmd.ExecuteReaderAsync();
-        while (await r.ReadAsync())
-        {
-            lista.Add(new GrupoPersonalizacion
-            {
-                Index = r.GetInt32(0),
-                DescripcionMenu = r.GetString(1),
-                SeleccionMultiple = r.GetBoolean(2),
-                SeleccionItem = r.GetBoolean(3),
-                CapturaCantidad = r.GetBoolean(4),
-                MaxOpciones = r.GetInt32(5)
-            });
-        }
-        return lista;
-    }
-
-    public async Task<IReadOnlyList<OpcionPersonalizacion>> ObtenerOpcionesAsync(string trigger)
-    {
-        var lista = new List<OpcionPersonalizacion>();
-        using var con = await AbrirAsync();
-        using var cmd = new SqlCommand(
-            @"SELECT BIndex, MenuCab, Descripcion, UpcCosto, PrecioExtra
-              FROM dbo.PersonalizacionDetalle WHERE [Trigger] = @t ORDER BY MenuCab, BIndex", con);
-        cmd.Parameters.AddWithValue("@t", trigger);
-
-        using var r = await cmd.ExecuteReaderAsync();
-        while (await r.ReadAsync())
-        {
-            lista.Add(new OpcionPersonalizacion
-            {
-                BIndex = r.GetInt32(0),
-                MenuCab = r.GetInt32(1),
-                Descripcion = r.GetString(2),
-                UpcCosto = r.IsDBNull(3) ? string.Empty : r.GetString(3),
-                PrecioExtra = r.GetDecimal(4)
-            });
-        }
-        return lista;
-    }
-
 }

@@ -54,7 +54,6 @@ public partial class MenuViewModel : BaseViewModel
                 Marca.Logo);
         }
     } 
-    private bool PuedeEjecutar() => !IsBusy;
     private bool CanOpenCardBeneficios() => HayItems;
 
     public MenuViewModel(IMenuRepository repo, ImageService imageService, CartService carrito, NavigationService nav, BackgroundService background, IXMLService xmlService, CallbackViewModel callbackViewModel)
@@ -127,8 +126,7 @@ public partial class MenuViewModel : BaseViewModel
             await SeleccionarSubcategoriaAsync(Subcategorias[0]);
     }
 
-    //[RelayCommand(AllowConcurrentExecutions = true)]
-    [RelayCommand(CanExecute = nameof(PuedeEjecutar))]
+    [RelayCommand(AllowConcurrentExecutions = true)]
     private async Task SeleccionarSubcategoriaAsync(SubcategoriaItemViewModel sub)
     {
         if (sub is null) return;
@@ -168,7 +166,8 @@ public partial class MenuViewModel : BaseViewModel
             AppLog.Registrar("Tiempo de consulta de productos en la base de datos", $"Tiempo de carga: {elapsedMs} ms");
 
             // Si ya cancelaron esta carga, no actualizar UI
-            if (tokenProductos.IsCancellationRequested) return;
+            if (tokenProductos.IsCancellationRequested) 
+                return;
             if (!result.IsSuccess) return;
 
             var items = result.Data
@@ -319,6 +318,7 @@ public partial class MenuViewModel : BaseViewModel
     }
 
     [RelayCommand] private void Regresar() => _nav.NavegarNuevo<WelcomeViewModel>();
+
     [RelayCommand(CanExecute = nameof(CanOpenCardBeneficios))]
     private async Task TarjBeneficiosAsync()
     {

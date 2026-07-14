@@ -45,7 +45,7 @@ public partial class ProductoItemViewModel : ObservableObject
     /// </summary>
     public async Task InicializarImagenAsync(bool esCaja = false)
     {
-        if (_imagen != null)
+        if (Imagen != null)
         {
             System.Diagnostics.Debug.WriteLine($"[Producto] {Producto.upc} → ya tiene imagen, skip");
             return;
