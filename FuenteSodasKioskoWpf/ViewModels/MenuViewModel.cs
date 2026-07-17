@@ -1,6 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using FuenteSodasKioskoWpf.Interfaces;
+using FuenteSodasKioskoWpf.Interfaces.Images;
 using FuenteSodasKioskoWpf.Models;
 using FuenteSodasKioskoWpf.Services;
 using FuenteSodasKioskoWpf.Views;
@@ -17,6 +18,7 @@ public partial class MenuViewModel : BaseViewModel
 {
     private readonly IMenuRepository _repo;
     private readonly ImageService _imageService;
+    private readonly IImageResolverService _imageResolverService;
     private readonly CartService _carrito;
     private readonly NavigationService _nav;
     private readonly BackgroundService _background;
@@ -56,9 +58,10 @@ public partial class MenuViewModel : BaseViewModel
     } 
     private bool CanOpenCardBeneficios() => HayItems;
 
-    public MenuViewModel(IMenuRepository repo, ImageService imageService, CartService carrito, NavigationService nav, BackgroundService background, IXMLService xmlService, CallbackViewModel callbackViewModel)
+    public MenuViewModel(IMenuRepository repo,IImageResolverService imageResolverService, ImageService imageService, CartService carrito, NavigationService nav, BackgroundService background, IXMLService xmlService, CallbackViewModel callbackViewModel)
     {
         _repo = repo;
+        _imageResolverService = imageResolverService;
         _imageService = imageService;
         _carrito = carrito;
         _nav = nav;
@@ -119,7 +122,7 @@ public partial class MenuViewModel : BaseViewModel
         if (!result.IsSuccess) return;
 
         foreach (var s in result.Data)
-            Subcategorias.Add(new SubcategoriaItemViewModel(s, _imageService));
+            Subcategorias.Add(new SubcategoriaItemViewModel(s, _imageService, _imageResolverService));
         IsLoadingSubcategories = false;
         Productos.Clear();
         if (Subcategorias.Count > 0)
@@ -171,17 +174,25 @@ public partial class MenuViewModel : BaseViewModel
             if (!result.IsSuccess) return;
 
             var items = result.Data
-                .Select(p => new ProductoItemViewModel(p, _imageService))
+                .Select(p => new ProductoItemViewModel(p, _imageResolverService))
                 .ToList();
 
             foreach (var item in items)
                 Productos.Add(item);
 
+            // Precarga en background con el token de cancelación
+            _imageResolverService.PrecargarEnBackground(
+                result.Data.Select(p => p.upc),
+                tokenImagenes
+            );
+
+
+            // Guardar los UPCs de los productos en la subcategoría para que se puedan descargar las imágenes
             sub.UpcsProductos = result.Data.Select(p => p.upc);
 
             // Ambas en background, ninguna bloquea la UI
             _ = DescargarImagenesSubcategoriasAsync(Subcategorias.ToList(), tokenImagenes);
-            _ = DescargarImagenesProductosAsync(items, tokenImagenes);
+            //_ = DescargarImagenesProductosAsync(items, tokenImagenes);
         }
         catch (OperationCanceledException)
         {
@@ -220,7 +231,7 @@ public partial class MenuViewModel : BaseViewModel
                 }
 
                 await sub.InicializarImagenAsync();
-            }
+            } 
             catch (OperationCanceledException) { }
             catch (Exception ex)
             {

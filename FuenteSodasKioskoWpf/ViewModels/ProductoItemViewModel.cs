@@ -1,6 +1,7 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using FuenteSodasKioskoWpf.Interfaces;
+using FuenteSodasKioskoWpf.Interfaces.Images;
 using FuenteSodasKioskoWpf.Models;
 using FuenteSodasKioskoWpf.Services;
 using System.Windows.Input;
@@ -12,6 +13,7 @@ namespace FuenteSodasKioskoWpf.ViewModels;
 public partial class ProductoItemViewModel : ObservableObject
 {
     private readonly ImageService _imagenes;
+    private readonly IImageResolverService _imageResolver;
 
     public Product Producto { get; }
 
@@ -21,13 +23,18 @@ public partial class ProductoItemViewModel : ObservableObject
     public string Nombre => Producto.Description;
     public string PrecioTexto => Producto.normal_price.ToString("C2");
 
-    public ProductoItemViewModel(Product producto, ImageService imagenes)
+    public ProductoItemViewModel(Product producto, IImageResolverService imageResolver)
     {
         Producto = producto;
-        _imagenes = imagenes;
+        //_imagenes = imagenes;
+        _imageResolver = imageResolver;
 
-        _ = InicializarAsync(producto);
+        _ = CargarImagenAsync();
 
+    }
+    public async Task CargarImagenAsync(CancellationToken token = default)
+    {
+        Imagen = await _imageResolver.ResolverAsync(Producto.upc, token: token);
     }
     private async Task InicializarAsync(Product producto)
     {
