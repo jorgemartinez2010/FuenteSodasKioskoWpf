@@ -90,7 +90,6 @@ public partial class App : Application
         s.AddSingleton<NavigationService>();
         s.AddSingleton<BackgroundService>();
         s.AddSingleton<IConfiguration>(config);
-        s.AddSingleton<ITicketPrinterService, TicketPrinterStub>();
         s.AddSingleton<IXMLService, XMLService>();
         s.AddSingleton<PosCartSyncService>();
         s.AddSingleton<IImageCache, MemoryImageCache>();         // singleton — vive toda la app
