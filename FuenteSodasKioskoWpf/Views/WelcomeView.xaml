@@ -24,7 +24,7 @@
             <Image Source="{Binding LogoPath}" Stretch="Uniform" Width="200" />
             <!--<TextBlock Text="{Binding Marca.NombreNegocio}" HorizontalAlignment="Center"
                        FontSize="44" FontWeight="Bold" Foreground="{StaticResource PrimarioBrush}" />-->
-            <TextBlock Text="V2.3.0" HorizontalAlignment="Center" Margin="0,6,0,0"
+            <TextBlock Text="V2.4.0" HorizontalAlignment="Center" Margin="0,6,0,0"
                        FontSize="12" FontWeight="Bold" Foreground="{StaticResource PrimarioBrush}" />
             <TextBlock Text="{Binding Marca.TituloBienvenida}" HorizontalAlignment="Center" Margin="0,12,0,0"
                        FontSize="26" FontWeight="Bold" Foreground="{StaticResource PrimarioOscuroBrush}" />
@@ -55,11 +55,11 @@
                    HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,24"
                    FontSize="22" FontWeight="Bold" FontStyle="Italic" Foreground="{StaticResource PrimarioBrush}" />-->
 
-        <!-- Esquina OCULTA de salida de administrador (5 toques + PIN).
-             Solo en la bienvenida, en la esquina superior izquierda (zona vacía). -->
-        <Border Grid.Row="0" Width="90" Height="90"
+        <Button Grid.Row="0"
+                Content="Salir"
+                Margin="10"
                 HorizontalAlignment="Left" VerticalAlignment="Top"
-                Background="Transparent"
-                MouseLeftButtonDown="EsquinaOculta_Click" />
+                Style="{StaticResource BotonPrimario}"
+                Command="{Binding DataContext.SalirKioskoCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" />
     </Grid>
 </UserControl>
