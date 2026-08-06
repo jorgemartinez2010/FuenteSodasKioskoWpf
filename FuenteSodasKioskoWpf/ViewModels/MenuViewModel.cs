@@ -251,32 +251,6 @@ public partial class MenuViewModel : BaseViewModel
         System.Diagnostics.Debug.WriteLine("[ImageService] Subcategorías completadas.");
     }
 
-    private async Task DescargarImagenesProductosAsync(
-        IList<ProductoItemViewModel> items,
-        CancellationToken token)
-    {
-        var semaforo = new SemaphoreSlim(3);
-
-        var tareas = items.Select(async item =>
-        {
-            if (token.IsCancellationRequested) return;
-            await semaforo.WaitAsync(token);
-            try { await item.InicializarImagenAsync(); }
-            catch (OperationCanceledException) { }
-            finally { semaforo.Release(); }
-        });
-
-        try { await Task.WhenAll(tareas); }
-        catch (OperationCanceledException)
-        {
-            System.Diagnostics.Debug.WriteLine("[ImageService] Descarga productos cancelada.");
-        }
-        catch (Exception ex)
-        {
-            AppLog.Registrar("MenuViewModel", ex);
-        }
-    }
-
     [RelayCommand]
     private async Task SeleccionarCategoriaAsync(POSCodeMenuButton categoria)
     {
