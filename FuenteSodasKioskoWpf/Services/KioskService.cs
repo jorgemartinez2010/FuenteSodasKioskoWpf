@@ -21,22 +21,6 @@ public class KioskService
     {
         _xmlService = xmlService;
     }
-    /// <summary>Registra un toque en la esquina oculta; tras N toques pide el PIN.</summary>
-    public async Task RegistrarTapEsquina()
-    {
-        var ahora = DateTime.Now;
-        if ((ahora - _primerTap).TotalSeconds > 3)
-        {
-            _taps = 0;
-            _primerTap = ahora;
-        }
-        _taps++;
-
-        if (_taps < KioskConfig.TapsParaSalir) return;
-        _taps = 0;
-        await IntentarSalirAsync();
-    }
-
     /// <summary>Pide el PIN y, si es correcto, autoriza y cierra la app.</summary>
     public async Task IntentarSalirAsync()
     {
@@ -63,7 +47,7 @@ public class KioskService
         }
         else
         {
-			KioskMessageBox.Show("PIN incorrecto. No se puede salir del kiosko.",
+			KioskMessageBox.Show("Contraseña incorrecta. No se puede salir del kiosko.",
                 "Salida", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
     }

@@ -19,6 +19,7 @@ public partial class WelcomeViewModel : BaseViewModel
     private readonly CartService _carrito;
     private readonly NavigationService _nav;
     private readonly BackgroundService _background;
+    private readonly KioskService _kioskService;
     public string LogoPath
     {
         get
@@ -38,12 +39,13 @@ public partial class WelcomeViewModel : BaseViewModel
 
     public ObservableCollection<POSCodeMenuButton> Categorias { get; } = new();
     [ObservableProperty] private bool _isLoading = true;
-    public WelcomeViewModel(IMenuRepository repo, CartService carrito, NavigationService nav, BackgroundService background)
+    public WelcomeViewModel(IMenuRepository repo, CartService carrito, NavigationService nav, BackgroundService background, KioskService kioskService)
     {
         _repo = repo;
         _carrito = carrito;
         _nav = nav;
         _background = background;
+        _kioskService = kioskService;
     }
     public override async Task LoadAsync()
     {
@@ -68,5 +70,10 @@ public partial class WelcomeViewModel : BaseViewModel
     {
         if (categoria is null) return;
         _nav.NavegarNuevo<MenuViewModel>(vm => vm.CategoriaTransKey = categoria.BTransKey);
+    }
+    [RelayCommand]
+    private async Task SalirKiosko()
+    {
+        await _kioskService.IntentarSalirAsync();
     }
 }

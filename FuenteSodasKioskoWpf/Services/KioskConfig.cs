@@ -2,7 +2,6 @@ namespace FuenteSodasKioskoWpf.Services;
 
 /// <summary>
 /// Configuración del MODO KIOSKO. Ajusta estos valores según el despliegue.
-/// En DESARROLLO conviene PantallaCompleta=false y BloquearSalida=false.
 /// </summary>
 public static class KioskConfig
 {
@@ -13,7 +12,11 @@ public static class KioskConfig
     public static bool BloquearSalida = false;
 
     /// <summary>PIN para la salida de administrador.</summary>
-    public static string PinSalida = "1234";
+    private static readonly string pinSalida =
+        Environment.GetEnvironmentVariable("KIOSK_PASSWORD", EnvironmentVariableTarget.User)
+        ?? Environment.GetEnvironmentVariable("KIOSK_PASSWORD", EnvironmentVariableTarget.Machine)
+        ?? "1234";
+    public static string PinSalida => pinSalida;
 
     /// <summary>Toques en la esquina oculta para invocar la salida.</summary>
     public static int TapsParaSalir = 5;
