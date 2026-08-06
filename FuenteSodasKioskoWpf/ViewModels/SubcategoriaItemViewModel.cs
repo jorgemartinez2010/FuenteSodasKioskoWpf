@@ -1,5 +1,7 @@
+using System.Diagnostics;
 using System.Windows.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
+using FuenteSodasKioskoWpf.Interfaces.Images;
 using FuenteSodasKioskoWpf.Models;
 using FuenteSodasKioskoWpf.Services;
 
@@ -9,7 +11,7 @@ namespace FuenteSodasKioskoWpf.ViewModels;
 public partial class SubcategoriaItemViewModel : ObservableObject
 {
     private readonly ImageService _imagenes;
-
+    private readonly IImageResolverService _imagenesResolver;
     public POSCodeMenuButton Subcategoria { get; }
 
     [ObservableProperty] private ImageSource? _imagen;  // ← Observable para que UI se actualice
@@ -21,26 +23,16 @@ public partial class SubcategoriaItemViewModel : ObservableObject
     // Se asignan desde el ViewModel padre después de cargar los productos
     public IEnumerable<string> UpcsProductos { get; set; } = Enumerable.Empty<string>();
 
-    public SubcategoriaItemViewModel(POSCodeMenuButton subcategoria, ImageService imagenes)
+    public SubcategoriaItemViewModel(POSCodeMenuButton subcategoria, ImageService imagenes, IImageResolverService imagenesResolver)
     {
         Subcategoria = subcategoria;
         _imagenes = imagenes;
+        _imagenesResolver = imagenesResolver;
 
-        // Intento síncrono primero (solo local, sin red)
-        _ = InicializarAsync(Subcategoria);
-
+        _ = InicializarImagenAsync();
     }
-    private async Task InicializarAsync(POSCodeMenuButton subcategoria)
+    public async Task InicializarImagenAsync(CancellationToken token = default)
     {
-        Imagen = await _imagenes.ImagenSubcategoriaAsync(subcategoria.BTransKey, UpcsProductos);
-    }
-    public async Task InicializarImagenAsync(bool esCaja = false)
-    {
-
-        if (Imagen != null) return;
-
-        // Buscar/descargar usando los UPCs de sus productos
-        Imagen = await _imagenes.ImagenSubcategoriaAsync(TransKey, UpcsProductos, esCaja);
-
+        Imagen = await _imagenesResolver.ResolverSubcategoriaAsync(TransKey, UpcsProductos, token);
     }
 }

@@ -1,11 +1,16 @@
 using FuenteSodasKioskoWpf.Interfaces;
+using FuenteSodasKioskoWpf.Interfaces.Images;
+using FuenteSodasKioskoWpf.Models;
 using FuenteSodasKioskoWpf.Services;
+using FuenteSodasKioskoWpf.Services.Images;
 using FuenteSodasKioskoWpf.ViewModels;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Http;
 using System;
 using System.Globalization;
 using System.IO;
+using System.Net.Http;
 using System.Threading;
 using System.Windows;
 using System.Windows.Markup;
@@ -73,15 +78,24 @@ public partial class App : Application
             s.AddSingleton<IMenuRepository>(_ => new SqlMenuRepository(cs));
             s.AddSingleton<ImageService>(_ => new ImageService(cs));
         }
+        string carpetaImagenes = Path.Combine(AppContext.BaseDirectory, "imagenes_productos");
+
+        s.Configure<DiskImageOptions>(o => o.Carpeta = carpetaImagenes);
+
+        s.AddSingleton<IImageRepository, DiskImageRepository>(); // sin AddHttpClient
+
 
         s.AddSingleton<CartService>();
         s.AddSingleton<KioskService>();
         s.AddSingleton<NavigationService>();
         s.AddSingleton<BackgroundService>();
         s.AddSingleton<IConfiguration>(config);
-        s.AddSingleton<ITicketPrinterService, TicketPrinterStub>();
         s.AddSingleton<IXMLService, XMLService>();
         s.AddSingleton<PosCartSyncService>();
+        s.AddSingleton<IImageCache, MemoryImageCache>();         // singleton — vive toda la app
+        s.AddSingleton<IImageRepository, DiskImageRepository>(); // singleton — sin estado mutable
+        s.AddSingleton<IImageLoader, WpfBitmapLoader>();         // singleton — sin estado
+        s.AddSingleton<IImageResolverService, ImageResolverService>();
 
         // ---- Ventana y ViewModels ----
         s.AddSingleton<MainViewModel>();
