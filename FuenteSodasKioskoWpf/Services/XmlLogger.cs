@@ -23,7 +23,7 @@ namespace FuenteSodasKioskoWpf.Services
                 lock (_lock)
                 {
                     File.AppendAllText(_ruta,
-                        $"[{DateTime.Now:HH:mm:ss}] ── {titulo} ──────────────────{Environment.NewLine}" +
+                        $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss.fff}] ── {titulo} ──────V2.5.0────────────{Environment.NewLine}" +
                         $"{mensaje}{Environment.NewLine}{Environment.NewLine}"
                     );
                 }
@@ -41,7 +41,7 @@ namespace FuenteSodasKioskoWpf.Services
                 lock (_lock)
                 {
                     File.AppendAllText(_ruta,
-                        $"[{DateTime.Now:HH:mm:ss}] ── {titulo} ──────────────────{Environment.NewLine}" +
+                        $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss.fff}] ── {titulo} ───────V2.5.0───────────{Environment.NewLine}" +
                         $"{xml.ToString()}{Environment.NewLine}{Environment.NewLine}"
                     );
                 }
@@ -59,13 +59,17 @@ namespace FuenteSodasKioskoWpf.Services
                 lock (_lock)
                 {
                     File.AppendAllText(_ruta,
-                        $"[{DateTime.Now:HH:mm:ss}] ── ERROR ──────────────────{Environment.NewLine}" +
+                        $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss.fff}] ── ERROR ────────V2.5.0──────────{Environment.NewLine}" +
                         $"{mensaje}{Environment.NewLine}" +
                         $"{ex.Message}{Environment.NewLine}{Environment.NewLine}"
                     );
                 }
             }
-            catch { }
+            catch (Exception logEx)
+            {
+                // Se ignora cualquier excepción al escribir el log de error para evitar bucles de fallo de logging.
+                Debug.WriteLine($"[Logger] Error escribiendo log de error: {logEx.Message}");
+            }
         }
     }
 }

@@ -29,17 +29,34 @@ namespace FuenteSodasKioskoWpf.Services
         public void Pausar() => _pausado = true;
         public void Reanudar() => _pausado = false;
 
+        private bool _actualizacionPendiente;
+
         private async void OnCarritoCambiado()
         {
             if (_pausado) return;
-            if (!_cart.Lineas.Any()) return;
 
-            if (!await _semaforo.WaitAsync(0)) return;
+            if (!_cart.Lineas.Any())
+            {
+                _cart.Total = 0m; // el carrito quedó vacío: reflejarlo también en el total
+                return;
+            }
+
+            if (!await _semaforo.WaitAsync(0))
+            {
+                _actualizacionPendiente = true;
+                return;
+            }
+
             try
             {
-                var result = await _xml.AddCart(_cart.Lineas);
-                if (result.AddCartResult.ResponseCode == 0)
-                    _cart.Total = result.AddCartResult.TransactionTotals.Total;
+                do
+                {
+                    _actualizacionPendiente = false;
+                    var result = await _xml.AddCart(_cart.Lineas);
+                    if (result.AddCartResult.ResponseCode == 0)
+                        _cart.Total = result.AddCartResult.TransactionTotals.Total;
+                }
+                while (_actualizacionPendiente);
             }
             catch (Exception ex)
             {
