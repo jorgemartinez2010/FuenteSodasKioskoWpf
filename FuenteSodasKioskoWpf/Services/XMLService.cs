@@ -5,6 +5,7 @@ using FuenteSodasKioskoWpf.Models.Request;
 using FuenteSodasKioskoWpf.Models.Response;
 using System;
 using System.Collections.Generic;
+using System.Configuration;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
@@ -22,6 +23,7 @@ namespace FuenteSodasKioskoWpf.Services
     {
         private static readonly string Ip = Environment.GetEnvironmentVariable("IPXmlFuenteSodas") ?? "No se obtuvo IP";
         private static readonly string Puerto = Environment.GetEnvironmentVariable("PUERTOXmlFuenteSodas") ?? "No se obtuvo Puerto";
+        private static readonly int timeoutPagoTarjeta = int.Parse(ConfigurationManager.AppSettings["TimeoutPagoTarjetaSegundos"] ?? "120");
         public XMLService()
         {
             XmlLogger.Log("INFO", new XDocument(
@@ -31,12 +33,12 @@ namespace FuenteSodasKioskoWpf.Services
                 )
             ));
         }
-        private static async Task<XDocument> EnviarXml(XDocument xmlEnvio)
+        private static async Task<XDocument> EnviarXml(XDocument xmlEnvio, int timeoutSegundos = 120)
         {
             XmlLogger.Log("ENVIO", xmlEnvio);
             byte[] datos = Encoding.UTF8.GetBytes(xmlEnvio.ToString());
             using TcpClient client = new();
-            using CancellationTokenSource cts = new(TimeSpan.FromSeconds(30));
+            using CancellationTokenSource cts = new(TimeSpan.FromSeconds(timeoutSegundos));
 
             try
             {
@@ -378,7 +380,7 @@ namespace FuenteSodasKioskoWpf.Services
                 Debug.WriteLine(e.Message);
             }
 
-            var respuesta = await EnviarXml(xml);
+            var respuesta = await EnviarXml(xml, timeoutPagoTarjeta);
 
             int requestId = (int)respuesta.Descendants("RequestID").First();
             int responseCode = (int)respuesta.Descendants("ResponseCode").First();

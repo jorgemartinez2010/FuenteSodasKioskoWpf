@@ -76,7 +76,7 @@ public partial class PayViewModel : BaseViewModel
         {
             result = await metodo.Ejecutar();
         }
-        catch (Exception ex) when (ex is SocketException or IOException or TimeoutException)
+        catch (Exception ex) when (ex is SocketException or IOException or TimeoutException or OperationCanceledException)
         {
             await AplicarEstadoVisual(PayStatus.Error);
             KioskMessageBox.Show(metodo.MensajeError, "No se proceso el pago", MessageBoxButton.OK, MessageBoxImage.Warning);
