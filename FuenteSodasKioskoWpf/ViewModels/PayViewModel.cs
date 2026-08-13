@@ -7,6 +7,7 @@ using FuenteSodasKioskoWpf.Services;
 using FuenteSodasKioskoWpf.Views;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
+using System.IO;
 using System.Net.Sockets;
 using System.Threading.Tasks;
 using System.Windows;
@@ -63,16 +64,25 @@ public partial class PayViewModel : BaseViewModel
         MensajeError: "No se pudo procesar el pago con tarjeta Ley. Intente nuevamente."
     ));
     /// <summary>
-    /// confirma, vacía el carrito y vuelve al inicio.
+    /// Confirma, vacía el carrito y vuelve al inicio.
     /// </summary>
     private async Task ConfirmarAsync(PaymentMethod metodo)
     {
         IsBusy = true;
-
         if (metodo.EstadoProcesando.HasValue)
             await AplicarEstadoVisual(metodo.EstadoProcesando.Value);
 
-        result = await metodo.Ejecutar();
+        try
+        {
+            result = await metodo.Ejecutar();
+        }
+        catch (Exception ex) when (ex is SocketException or IOException or TimeoutException)
+        {
+            await AplicarEstadoVisual(PayStatus.Error);
+            KioskMessageBox.Show(metodo.MensajeError, "No se proceso el pago", MessageBoxButton.OK, MessageBoxImage.Warning);
+            IsBusy = false;
+            return;
+        }
 
         if (result.ResponseCode == 0)
         {
@@ -85,7 +95,6 @@ public partial class PayViewModel : BaseViewModel
             IsBusy = false;
             return;
         }
-
         _nav.NavegarNuevo<WelcomeViewModel>();
     }
     private async Task AplicarEstadoVisual(PayStatus estado)

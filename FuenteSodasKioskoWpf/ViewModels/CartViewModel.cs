@@ -25,19 +25,29 @@ public partial class CartViewModel : BaseViewModel
         _nav = nav;
         _xml = xmlService;
 
-        _carrito.CarritoCambiado += () =>
-        {
-            OnPropertyChanged(nameof(TotalTexto));
-            OnPropertyChanged(nameof(HayItems));
-        };
+        _carrito.CarritoCambiado += RefrescarOptimista;
+        _carrito.TotalPosActualizado += RefrescarTotalConfirmado;
+    }
 
+    private void RefrescarOptimista()
+    {
+        OnPropertyChanged(nameof(TotalTexto));
+        OnPropertyChanged(nameof(HayItems));
+    }
+
+    private void RefrescarTotalConfirmado()
+    {
+        OnPropertyChanged(nameof(TotalTexto));
     }
 
     [RelayCommand] private void Mas(LineaPedido l) => _carrito.CambiarCantidad(l, +1);
-    [RelayCommand] private void Menos(LineaPedido l) {
-        _carrito.CambiarCantidad(l, -1);
-        if (l.Cantidad < 1)
-            Quitar(l);
+    [RelayCommand]
+    private void Menos(LineaPedido l)
+    {
+        if (l.Cantidad <= 1)
+            _carrito.Quitar(l);
+        else
+            _carrito.CambiarCantidad(l, -1);
 
         if (!HayItems)
             Cerrar();

@@ -12,6 +12,7 @@ using System.Net.Sockets;
 using System.Text;
 using System.Text.Json;
 using System.Threading.Tasks;
+using System.Xml;
 using System.Xml.Linq;
 using System.Xml.Serialization;
 
@@ -32,25 +33,62 @@ namespace FuenteSodasKioskoWpf.Services
         }
         private static async Task<XDocument> EnviarXml(XDocument xmlEnvio)
         {
-            XmlLogger.Log("ENVIO", xmlEnvio); // log de lo que se envía
-
+            XmlLogger.Log("ENVIO", xmlEnvio);
             byte[] datos = Encoding.UTF8.GetBytes(xmlEnvio.ToString());
-
             using TcpClient client = new();
+            using CancellationTokenSource cts = new(TimeSpan.FromSeconds(30));
 
-            await client.ConnectAsync(Ip, int.Parse(Puerto));
-            using NetworkStream stream = client.GetStream();
+            try
+            {
+                XmlLogger.Log("CONEXION", $"Intentando conectar a {Ip}:{Puerto}");
+                await client.ConnectAsync(Ip, int.Parse(Puerto), cts.Token);
+                XmlLogger.Log("CONEXION", $"Conexión establecida a {Ip}:{Puerto}");
 
-            // Enviar
-            await stream.WriteAsync(datos, 0, datos.Length);
+                using NetworkStream stream = client.GetStream();
+                await stream.WriteAsync(datos, cts.Token);
 
-            // Recibir respuesta
-            byte[] buffer = new byte[4096];
-            int bytesRead = await stream.ReadAsync(buffer);
-            var respuesta = Encoding.UTF8.GetString(buffer, 0, bytesRead);
-            XmlLogger.Log("RESPUESTA", respuesta); // log de lo que se recibe
+                using var memoria = new MemoryStream();
+                byte[] buffer = new byte[4096];
 
-            return XDocument.Parse(respuesta);
+                while (true)
+                {
+                    int bytesRead = await stream.ReadAsync(buffer, cts.Token);
+                    if (bytesRead == 0)
+                        break; // el servidor cerró la conexión
+
+                    await memoria.WriteAsync(buffer, 0, bytesRead);
+
+                    // Intento de parseo incremental: si ya tenemos el XML completo, esto funciona
+                    try
+                    {
+                        memoria.Position = 0;
+                        var doc = XDocument.Load(memoria);
+                        var respuestaTexto = Encoding.UTF8.GetString(memoria.ToArray());
+                        XmlLogger.Log("RESPUESTA", respuestaTexto);
+                        return doc;
+                    }
+                    catch (XmlException)
+                    {
+                        memoria.Position = memoria.Length; // seguimos acumulando, todavía incompleto
+                    }
+                }
+
+                throw new IOException("La conexión se cerró antes de recibir un XML completo.");
+            }
+            catch (OperationCanceledException)
+            {
+                XmlLogger.Log("ERROR_TIMEOUT", $"Tiempo de espera agotado con {Ip}:{Puerto}");
+                throw;
+            }
+            catch (SocketException ex)
+            {
+                XmlLogger.Log(
+                    "ERROR_SOCKET",
+                    $"No se pudo conectar a {Ip}:{Puerto}. " +
+                    $"ErrorCode={ex.ErrorCode}, SocketErrorCode={ex.SocketErrorCode}, " +
+                    $"Mensaje={ex.Message}");
+                throw;
+            }
         }
         public async Task<AddCustomerResponse> AddCustomer(string numeroEmpleado, ICallbackHandler handler)
         {

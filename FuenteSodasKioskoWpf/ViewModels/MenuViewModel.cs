@@ -74,6 +74,7 @@ public partial class MenuViewModel : BaseViewModel
     private void OnTotalActualizado()
     {
         OnPropertyChanged(nameof(PagarTexto));
+        OnPropertyChanged(nameof(TotalCarritoTexto));
     }
     public void OnCarritoCambiado()
     {
