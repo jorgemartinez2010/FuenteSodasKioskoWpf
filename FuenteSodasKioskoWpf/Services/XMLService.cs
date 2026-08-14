@@ -5,6 +5,7 @@ using FuenteSodasKioskoWpf.Models.Request;
 using FuenteSodasKioskoWpf.Models.Response;
 using System;
 using System.Collections.Generic;
+using System.Configuration;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
@@ -22,6 +23,7 @@ namespace FuenteSodasKioskoWpf.Services
     {
         private static readonly string Ip = Environment.GetEnvironmentVariable("IPXmlFuenteSodas") ?? "No se obtuvo IP";
         private static readonly string Puerto = Environment.GetEnvironmentVariable("PUERTOXmlFuenteSodas") ?? "No se obtuvo Puerto";
+        private static readonly int timeoutPagoTarjeta = int.Parse(ConfigurationManager.AppSettings["TimeoutPagoTarjetaSegundos"] ?? "120");
         public XMLService()
         {
             XmlLogger.Log("INFO", new XDocument(
@@ -31,21 +33,24 @@ namespace FuenteSodasKioskoWpf.Services
                 )
             ));
         }
-        private static async Task<XDocument> EnviarXml(XDocument xmlEnvio)
+        private static async Task<XDocument> EnviarXml(XDocument xmlEnvio, int timeoutSegundos = 120)
         {
-            XmlLogger.Log("ENVIO", xmlEnvio);
+            XmlLogger.Log("XML_ENVIO", xmlEnvio);
             byte[] datos = Encoding.UTF8.GetBytes(xmlEnvio.ToString());
             using TcpClient client = new();
-            using CancellationTokenSource cts = new(TimeSpan.FromSeconds(30));
+            using CancellationTokenSource cts = new(TimeSpan.FromSeconds(timeoutSegundos));
 
             try
             {
-                XmlLogger.Log("CONEXION", $"Intentando conectar a {Ip}:{Puerto}");
+                XmlLogger.Log("CONEXION_INTENTO", $"Intentando conectar a {Ip}:{Puerto}");
                 await client.ConnectAsync(Ip, int.Parse(Puerto), cts.Token);
-                XmlLogger.Log("CONEXION", $"Conexión establecida a {Ip}:{Puerto}");
+                XmlLogger.Log("CONEXION_ESTABLECIDA", $"Conexión establecida a {Ip}:{Puerto}");
 
                 using NetworkStream stream = client.GetStream();
                 await stream.WriteAsync(datos, cts.Token);
+
+                XmlLogger.Log("XML_ENVIADO", xmlEnvio);
+
 
                 using var memoria = new MemoryStream();
                 byte[] buffer = new byte[4096];
@@ -64,7 +69,7 @@ namespace FuenteSodasKioskoWpf.Services
                         memoria.Position = 0;
                         var doc = XDocument.Load(memoria);
                         var respuestaTexto = Encoding.UTF8.GetString(memoria.ToArray());
-                        XmlLogger.Log("RESPUESTA", respuestaTexto);
+                        XmlLogger.Log("XML_RECIBIDO", respuestaTexto);
                         return doc;
                     }
                     catch (XmlException)
@@ -378,7 +383,7 @@ namespace FuenteSodasKioskoWpf.Services
                 Debug.WriteLine(e.Message);
             }
 
-            var respuesta = await EnviarXml(xml);
+            var respuesta = await EnviarXml(xml, timeoutPagoTarjeta);
 
             int requestId = (int)respuesta.Descendants("RequestID").First();
             int responseCode = (int)respuesta.Descendants("ResponseCode").First();
