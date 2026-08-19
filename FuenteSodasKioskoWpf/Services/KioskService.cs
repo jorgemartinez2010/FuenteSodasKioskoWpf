@@ -47,7 +47,7 @@ public class KioskService
                 if (responseCode == 0)
                 {
                     KioskConfig.SalidaAutorizada = true;
-                    _touchKeyboardService.KillProcess();
+                    _touchKeyboardService.Hide();
                 }
                 else
                     Debug.WriteLine($"Error en Login: {responseCode}");
@@ -59,7 +59,7 @@ public class KioskService
         }
         else
         {
-            _touchKeyboardService.KillProcess();
+            _touchKeyboardService.Hide();
             KioskMessageBox.Show("Contraseña incorrecta. No se puede salir del kiosko.",
                 "Salida", MessageBoxButton.OK, MessageBoxImage.Warning);
         }

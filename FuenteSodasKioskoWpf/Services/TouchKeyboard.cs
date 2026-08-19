@@ -18,16 +18,30 @@ namespace FuenteSodasKioskoWpf.Services
 
     public class TouchKeyboardService : ITouchKeyboardService
     {
-        [DllImport("user32.dll", SetLastError = true)]
-        private static extern IntPtr FindWindow(string lpClassName, string lpWindowName);
-
         [DllImport("user32.dll")]
-        private static extern bool ShowWindow(IntPtr hWnd, int nCmdShow);
+        private static extern IntPtr GetDesktopWindow();
 
-        private const int SW_HIDE = 0;
-        private const string TouchKeyboardWindowClass = "IPTip_Main_Window";
+        private bool _isVisible = false; // 👈 estado que controlamos nosotros
 
         public void Show()
+        {
+            if (!_isVisible)
+            {
+                InvokeToggle();
+                _isVisible = true;
+            }
+        }
+
+        public void Hide()
+        {
+            if (_isVisible)
+            {
+                InvokeToggle();
+                _isVisible = false;
+            }
+        }
+
+        private void InvokeToggle()
         {
             try
             {
@@ -38,45 +52,21 @@ namespace FuenteSodasKioskoWpf.Services
             }
             catch (COMException)
             {
-                // Si falla el COM (raro, pero pasa en algunos builds de Win11),
-                // fallback a lanzar el proceso directamente.
-                Process.Start(new ProcessStartInfo
-                {
-                    FileName = "TabTip.exe",
-                    UseShellExecute = true
-                });
+                Process.Start(new ProcessStartInfo { FileName = "TabTip.exe", UseShellExecute = true });
             }
         }
 
-        public void Hide()
-        {
-            var hwnd = FindWindow(TouchKeyboardWindowClass, null);
-            if (hwnd != IntPtr.Zero)
-            {
-                ShowWindow(hwnd, SW_HIDE);
-            }
-        }
         public void KillProcess()
         {
             var targets = new[] { "TextInputHost", "TabTip" };
-
             foreach (var name in targets)
             {
                 foreach (var proc in Process.GetProcessesByName(name))
                 {
-                    try
-                    {
-                        proc.Kill();
-                    }
-                    catch
-                    {
-                        // Ignorar si ya terminó o no hay permisos
-                    }
+                    try { proc.Kill(); } catch { }
                 }
             }
+            _isVisible = false; // 👈 resetea el estado si forzaste el kill
         }
-
-        [DllImport("user32.dll")]
-        private static extern IntPtr GetDesktopWindow();
     }
 }
