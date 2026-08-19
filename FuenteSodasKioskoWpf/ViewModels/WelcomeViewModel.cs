@@ -5,6 +5,7 @@ using FuenteSodasKioskoWpf.Models;
 using FuenteSodasKioskoWpf.Services;
 using FuenteSodasKioskoWpf.Views;
 using System.Collections.ObjectModel;
+using System.Diagnostics;
 using System.IO;
 using System.Threading.Tasks;
 using System.Windows;
@@ -20,6 +21,7 @@ public partial class WelcomeViewModel : BaseViewModel
     private readonly NavigationService _nav;
     private readonly BackgroundService _background;
     private readonly KioskService _kioskService;
+    private readonly IXMLService _xmlService;
     public string LogoPath
     {
         get
@@ -39,13 +41,14 @@ public partial class WelcomeViewModel : BaseViewModel
 
     public ObservableCollection<POSCodeMenuButton> Categorias { get; } = new();
     [ObservableProperty] private bool _isLoading = true;
-    public WelcomeViewModel(IMenuRepository repo, CartService carrito, NavigationService nav, BackgroundService background, KioskService kioskService)
+    public WelcomeViewModel(IMenuRepository repo, CartService carrito, NavigationService nav, BackgroundService background, KioskService kioskService, IXMLService xmlService)
     {
         _repo = repo;
         _carrito = carrito;
         _nav = nav;
         _background = background;
         _kioskService = kioskService;
+        _xmlService = xmlService;
     }
     public override async Task LoadAsync()
     {
@@ -66,10 +69,21 @@ public partial class WelcomeViewModel : BaseViewModel
     }
 
     [RelayCommand]
-    private void SeleccionarCategoria(POSCodeMenuButton categoria)
+    private async Task SeleccionarCategoriaAsync(POSCodeMenuButton categoria)
     {
+        try
+        {
+            var (requestId, responseCode) = await _xmlService.LoginPOS();
+            if (responseCode == 0)
+                _nav.NavegarNuevo<MenuViewModel>(vm => vm.CategoriaTransKey = categoria.BTransKey);
+            else
+                Debug.WriteLine($"Error en Login: {responseCode}");
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"Excepción en LoadAsync: {ex.Message}");
+        }
         if (categoria is null) return;
-        _nav.NavegarNuevo<MenuViewModel>(vm => vm.CategoriaTransKey = categoria.BTransKey);
     }
     [RelayCommand]
     private async Task SalirKiosko()

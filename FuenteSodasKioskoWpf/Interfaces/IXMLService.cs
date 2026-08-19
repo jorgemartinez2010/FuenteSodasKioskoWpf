@@ -11,7 +11,7 @@ namespace FuenteSodasKioskoWpf.Interfaces
     public interface IXMLService
     {
         Task<(int RequestID, int ResponseCode)> LoginPOS();
-        Task<(int RequestID, int ResponseCode)> SignOffPOS();
+        Task<int> SignOffPOS();
         Task<AddCartResponse> AddCart(IEnumerable<LineaPedido> lineas);
         Task<(decimal Total, int ResponseCode)> GetTotal();
         Task<(int RequestID, int ResponseCode)> PayCash(decimal Amount);

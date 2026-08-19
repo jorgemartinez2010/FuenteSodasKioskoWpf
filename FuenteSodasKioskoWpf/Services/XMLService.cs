@@ -210,7 +210,7 @@ namespace FuenteSodasKioskoWpf.Services
 
             return (requestId, responseCode);
         }
-        public async Task<(int RequestID, int ResponseCode)> SignOffPOS()
+        public async Task<int> SignOffPOS()
         {
             var xml = new XDocument();
 
@@ -231,10 +231,9 @@ namespace FuenteSodasKioskoWpf.Services
 
             var respuesta = await EnviarXml(xml);
 
-            int requestId = (int)respuesta.Descendants("RequestID").First();
             int responseCode = (int)respuesta.Descendants("ResponseCode").First();
 
-            return (requestId, responseCode);
+            return responseCode;
         }
         public async Task<AddCartResponse> AddCart(IEnumerable<LineaPedido> lineas)
         {

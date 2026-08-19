@@ -43,12 +43,11 @@ public class KioskService
         {
             try
             {
-                var (requestId, responseCode) = await _xmlService.SignOffPOS();
+                var responseCode = await _xmlService.SignOffPOS();
                 if (responseCode == 0)
                 {
                     KioskConfig.SalidaAutorizada = true;
                     _touchKeyboardService.KillProcess();
-                    Application.Current.Shutdown();
                 }
                 else
                     Debug.WriteLine($"Error en Login: {responseCode}");

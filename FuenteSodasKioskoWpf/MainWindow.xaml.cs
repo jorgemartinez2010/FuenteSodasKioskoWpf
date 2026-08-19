@@ -16,7 +16,7 @@ public partial class MainWindow : Window
 
         AplicarModoKiosko();
 
-        Loaded += (s, e) => _vm.StartAsync();
+        Loaded += (s, e) => _vm.Start();
         Closing += OnClosing;
     }
 
