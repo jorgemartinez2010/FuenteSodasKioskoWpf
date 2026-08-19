@@ -13,19 +13,31 @@ namespace FuenteSodasKioskoWpf.Services;
 /// </summary>
 public class KioskService
 {
-    private int _taps;
-    private DateTime _primerTap;
     private readonly IXMLService _xmlService;
+    private readonly ITouchKeyboardService _touchKeyboardService;
 
-    public KioskService(IXMLService xmlService)
+    public KioskService(IXMLService xmlService, ITouchKeyboardService touchKeyboardService)
     {
         _xmlService = xmlService;
+        _touchKeyboardService = touchKeyboardService;
     }
     /// <summary>Pide el PIN y, si es correcto, autoriza y cierra la app.</summary>
     public async Task IntentarSalirAsync()
     {
         var dlg = new PinDialog { Owner = Application.Current.MainWindow };
-        if (dlg.ShowDialog() != true) return;
+
+        _touchKeyboardService.Show();
+        bool? result;
+        try
+        {
+            result = dlg.ShowDialog();
+        }
+        finally
+        {
+            _touchKeyboardService.Hide(); // o KillProcess() si Hide() no basta en tu equipo
+        }
+
+        if (result != true) return;
 
         if (dlg.Pin == KioskConfig.PinSalida)
         {
@@ -35,6 +47,7 @@ public class KioskService
                 if (responseCode == 0)
                 {
                     KioskConfig.SalidaAutorizada = true;
+                    _touchKeyboardService.KillProcess();
                     Application.Current.Shutdown();
                 }
                 else
@@ -47,7 +60,8 @@ public class KioskService
         }
         else
         {
-			KioskMessageBox.Show("Contraseña incorrecta. No se puede salir del kiosko.",
+            _touchKeyboardService.KillProcess();
+            KioskMessageBox.Show("Contraseña incorrecta. No se puede salir del kiosko.",
                 "Salida", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
     }

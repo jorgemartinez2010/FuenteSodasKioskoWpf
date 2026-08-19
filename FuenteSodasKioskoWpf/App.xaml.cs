@@ -45,8 +45,8 @@ public partial class App : Application
             args.Handled = true; // evita el cierre abrupto
         };
 
-        _focusGuard = new FocusGuardService();
-        _focusGuard.Iniciar();
+        //_focusGuard = new FocusGuardService();
+        //_focusGuard.Iniciar();
 
         // Inyección de dependencias.
         var sc = new ServiceCollection();
@@ -96,7 +96,7 @@ public partial class App : Application
         s.AddSingleton<IImageRepository, DiskImageRepository>(); // singleton — sin estado mutable
         s.AddSingleton<IImageLoader, WpfBitmapLoader>();         // singleton — sin estado
         s.AddSingleton<IImageResolverService, ImageResolverService>();
-
+        s.AddSingleton<ITouchKeyboardService, TouchKeyboardService>();
         // ---- Ventana y ViewModels ----
         s.AddSingleton<MainViewModel>();
         s.AddSingleton<MainWindow>();
