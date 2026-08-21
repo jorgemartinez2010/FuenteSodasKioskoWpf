@@ -3,6 +3,7 @@ using FuenteSodasKioskoWpf.Interfaces;
 using FuenteSodasKioskoWpf.Models;
 using FuenteSodasKioskoWpf.Models.Request;
 using FuenteSodasKioskoWpf.Models.Response;
+using Microsoft.Extensions.Options;
 using System;
 using System.Collections.Generic;
 using System.Configuration;
@@ -23,9 +24,10 @@ namespace FuenteSodasKioskoWpf.Services
     {
         private static readonly string Ip = Environment.GetEnvironmentVariable("IPXmlFuenteSodas") ?? "No se obtuvo IP";
         private static readonly string Puerto = Environment.GetEnvironmentVariable("PUERTOXmlFuenteSodas") ?? "No se obtuvo Puerto";
-        private static readonly int timeoutPagoTarjeta = int.Parse(ConfigurationManager.AppSettings["TimeoutPagoTarjetaSegundos"] ?? "120");
-        public XMLService()
+        private readonly PosSettings _posSettings;
+        public XMLService(IOptions<PosSettings> options)
         {
+            _posSettings = options.Value;
             XmlLogger.Log("INFO", new XDocument(
                 new XElement("Conexion",
                     new XElement("IP", Ip),
@@ -382,7 +384,7 @@ namespace FuenteSodasKioskoWpf.Services
                 Debug.WriteLine(e.Message);
             }
 
-            var respuesta = await EnviarXml(xml, timeoutPagoTarjeta);
+            var respuesta = await EnviarXml(xml, _posSettings.TimeoutPagoTarjetaSegundos);
 
             int requestId = (int)respuesta.Descendants("RequestID").First();
             int responseCode = (int)respuesta.Descendants("ResponseCode").First();
