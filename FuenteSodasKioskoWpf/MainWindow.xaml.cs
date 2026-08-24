@@ -17,7 +17,7 @@ public partial class MainWindow : Window
         AplicarModoKiosko();
 
         Loaded += (s, e) => _vm.Start();
-        Closing += OnClosing;
+        //Closing += OnClosing;
     }
 
     private void AplicarModoKiosko()
@@ -35,10 +35,10 @@ public partial class MainWindow : Window
         }
     }
 
-    private void OnClosing(object? sender, CancelEventArgs e)
-    {
-        // Mientras esté bloqueado y no se haya autorizado salida (PIN), se cancela el cierre.
-        if (KioskConfig.BloquearSalida && !KioskConfig.SalidaAutorizada)
-            e.Cancel = true;
-    }
+    //private void OnClosing(object? sender, CancelEventArgs e)
+    //{
+    //    // Mientras esté bloqueado y no se haya autorizado salida (PIN), se cancela el cierre.
+    //    if (KioskConfig.BloquearSalida && !KioskConfig.SalidaAutorizada)
+    //        e.Cancel = true;
+    //}
 }

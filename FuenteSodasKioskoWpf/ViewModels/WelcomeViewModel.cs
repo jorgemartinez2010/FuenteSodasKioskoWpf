@@ -1,10 +1,13 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using FuenteSodasKioskoWpf.Enums;
 using FuenteSodasKioskoWpf.Interfaces;
 using FuenteSodasKioskoWpf.Models;
 using FuenteSodasKioskoWpf.Services;
 using FuenteSodasKioskoWpf.Views;
+using Microsoft.Extensions.Options;
 using System.Collections.ObjectModel;
+using System.Configuration;
 using System.Diagnostics;
 using System.IO;
 using System.Threading.Tasks;
@@ -22,11 +25,16 @@ public partial class WelcomeViewModel : BaseViewModel
     private readonly BackgroundService _background;
     private readonly KioskService _kioskService;
     private readonly IXMLService _xmlService;
-    public string LogoPath
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(LogoPath))]
+    private Marca marca = new();
+    private readonly PosSettings _posSettings;
+
+    public string? LogoPath
     {
         get
         {
-            if (string.IsNullOrEmpty(Marca?.Logo))
+            if (string.IsNullOrWhiteSpace(Marca?.Logo))
                 return null;
 
             return Path.Combine(
@@ -35,14 +43,20 @@ public partial class WelcomeViewModel : BaseViewModel
                 Marca.Logo);
         }
     }
+
+
+    public WelcomeOrigen Origen { get; set; } = WelcomeOrigen.ReturnFromCompleteTransaction;
+
     public ImageBrush? Background => _background.GetBackgroundBrushWindows(nameof(WelcomeView));
 
-    [ObservableProperty] private Marca marca = new();
-
     public ObservableCollection<POSCodeMenuButton> Categorias { get; } = new();
-    [ObservableProperty] private bool _isLoading = true;
-    public WelcomeViewModel(IMenuRepository repo, CartService carrito, NavigationService nav, BackgroundService background, KioskService kioskService, IXMLService xmlService)
+    [ObservableProperty] private bool _isLoading = false;
+    [ObservableProperty] private bool _availableCategory = false;
+    [ObservableProperty] private string _btnStart = "Iniciar";
+    [ObservableProperty] private bool _btnStartAppEnabled = true;
+    public WelcomeViewModel(IOptions<PosSettings> options, IMenuRepository repo, CartService carrito, NavigationService nav, BackgroundService background, KioskService kioskService, IXMLService xmlService)
     {
+        _posSettings = options.Value;
         _repo = repo;
         _carrito = carrito;
         _nav = nav;
@@ -56,6 +70,19 @@ public partial class WelcomeViewModel : BaseViewModel
         _carrito.Vaciar();
 
         Marca = await _repo.ObtenerMarcaAsync();
+        Debug.WriteLine($"Marca: {Marca?.TituloBienvenida}, Logo: {Marca?.Logo}");
+        if (Origen != WelcomeOrigen.StartApp && Origen != WelcomeOrigen.SignOff)
+        {
+            BtnStartAppEnabled = false;
+            await CargarCategorias();
+        }
+        IsLoading = false;
+
+    }
+    private async Task CargarCategorias()
+    {
+        IsLoading = true;
+        AvailableCategory = true;
 
         Categorias.Clear();
         var result = await _repo.GetCategoriesAndSubCategories(2, "");
@@ -67,27 +94,52 @@ public partial class WelcomeViewModel : BaseViewModel
         IsLoading = false;
 
     }
-
     [RelayCommand]
     private async Task SeleccionarCategoriaAsync(POSCodeMenuButton categoria)
     {
-        try
-        {
-            var (requestId, responseCode) = await _xmlService.LoginPOS();
-            if (responseCode == 0)
-                _nav.NavegarNuevo<MenuViewModel>(vm => vm.CategoriaTransKey = categoria.BTransKey);
-            else
-                Debug.WriteLine($"Error en Login: {responseCode}");
-        }
-        catch (Exception ex)
-        {
-            Debug.WriteLine($"Excepción en LoadAsync: {ex.Message}");
-        }
         if (categoria is null) return;
+
+        _nav.NavegarNuevo<MenuViewModel>(vm => vm.CategoriaTransKey = categoria.BTransKey);
+
     }
     [RelayCommand]
     private async Task SalirKiosko()
     {
-        await _kioskService.IntentarSalirAsync();
+        var result = await _kioskService.IntentarSalirAsync();
+
+        if (result == SignOffResult.Exitosa)
+            _nav.NavegarNuevo<WelcomeViewModel>(vm => vm.Origen = WelcomeOrigen.StartApp);
+    }
+    [RelayCommand]
+    private async Task StartApp()
+    {
+        try
+        {
+            BtnStart = "Iniciando...";
+            IsLoading = true;
+
+            var (requestId, responseCode) = await _xmlService.LoginPOS();
+            if (responseCode == 0)
+            {
+                await Task.Delay(TimeSpan.FromSeconds(_posSettings.TiempoEsperaInicioSesionSegundos));
+                BtnStartAppEnabled = false;
+                await CargarCategorias();
+                return;
+            }
+
+            KioskMessageBox.Show(
+                $"No fue posible iniciar sesión en el POS.\n\nResponseCode: {responseCode}\n\nInténtalo nuevamente.",
+                "Inicio de sesión en POS",
+                MessageBoxButton.OK,
+                MessageBoxImage.Warning);
+            BtnStart = "Iniciar";
+            IsLoading = false;
+        }
+        catch (Exception ex)
+        {
+            KioskMessageBox.Show(ex.Message, "Ocurrio un error", MessageBoxButton.OK, MessageBoxImage.Warning);
+            BtnStart = "Iniciar";
+            IsLoading = false;
+        }
     }
 }

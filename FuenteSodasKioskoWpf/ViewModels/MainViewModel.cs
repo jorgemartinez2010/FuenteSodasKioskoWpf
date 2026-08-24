@@ -1,4 +1,5 @@
 using CommunityToolkit.Mvvm.ComponentModel;
+using FuenteSodasKioskoWpf.Enums;
 using FuenteSodasKioskoWpf.Interfaces;
 using FuenteSodasKioskoWpf.Models;
 using FuenteSodasKioskoWpf.Services;
@@ -23,7 +24,7 @@ public partial class MainViewModel : ObservableObject
     {
         try
         {
-            _nav.NavegarNuevo<WelcomeViewModel>();
+            _nav.NavegarNuevo<WelcomeViewModel>(vm => vm.Origen = WelcomeOrigen.StartApp);
         }
         catch (Exception ex)
         {

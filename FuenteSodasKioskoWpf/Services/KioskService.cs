@@ -1,3 +1,4 @@
+using FuenteSodasKioskoWpf.Enums;
 using FuenteSodasKioskoWpf.Interfaces;
 using FuenteSodasKioskoWpf.ViewModels;
 using FuenteSodasKioskoWpf.Views;
@@ -22,11 +23,15 @@ public class KioskService
         _touchKeyboardService = touchKeyboardService;
     }
     /// <summary>Pide el PIN y, si es correcto, autoriza y cierra la app.</summary>
-    public async Task IntentarSalirAsync()
+    public async Task<SignOffResult> IntentarSalirAsync()
     {
-        var dlg = new PinDialog { Owner = Application.Current.MainWindow };
+        var dlg = new PinDialog
+        {
+            Owner = Application.Current.MainWindow
+        };
 
         _touchKeyboardService.Show();
+
         bool? result;
         try
         {
@@ -34,34 +39,53 @@ public class KioskService
         }
         finally
         {
-            _touchKeyboardService.Hide(); // o KillProcess() si Hide() no basta en tu equipo
-        }
-
-        if (result != true) return;
-
-        if (dlg.Pin == KioskConfig.PinSalida)
-        {
-            try
-            {
-                var responseCode = await _xmlService.SignOffPOS();
-                if (responseCode == 0)
-                {
-                    KioskConfig.SalidaAutorizada = true;
-                    _touchKeyboardService.Hide();
-                }
-                else
-                    Debug.WriteLine($"Error en Login: {responseCode}");
-            }
-            catch (Exception ex)
-            {
-                Debug.WriteLine($"Excepción en LoadAsync: {ex.Message}");
-            }
-        }
-        else
-        {
             _touchKeyboardService.Hide();
-            KioskMessageBox.Show("Contraseña incorrecta. No se puede salir del kiosko.",
-                "Salida", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
+
+        if (result != true)
+            return SignOffResult.Cancelada;
+
+        if (dlg.Pin != KioskConfig.PinSalida)
+        {
+            KioskMessageBox.Show(
+                "Contraseña incorrecta. No se puede salir del kiosko.",
+                "Salida",
+                MessageBoxButton.OK,
+                MessageBoxImage.Warning);
+
+            return SignOffResult.PinIncorrecto;
+        }
+
+        try
+        {
+            var responseCode = await _xmlService.SignOffPOS();
+
+            if (responseCode != 0)
+            {
+                KioskMessageBox.Show(
+                    $"El POS no pudo cerrar sesión. Dio como Response Code: {responseCode}");
+
+                return SignOffResult.ErrorCierrePOS;
+            }
+
+            AutorizarSalida();
+
+            return SignOffResult.Exitosa;
+        }
+        catch (Exception ex)
+        {
+            KioskMessageBox.Show(
+                ex.Message,
+                "Ocurrió un error al intentar salir del POS",
+                MessageBoxButton.OK,
+                MessageBoxImage.Warning);
+
+            return SignOffResult.ErrorCierrePOS;
+        }
+    }
+
+    private static void AutorizarSalida()
+    {
+        KioskConfig.SalidaAutorizada = true;
     }
 }

@@ -8,6 +8,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Http;
 using System;
+using System.Configuration;
 using System.Globalization;
 using System.IO;
 using System.Net.Http;
@@ -84,6 +85,8 @@ public partial class App : Application
 
         s.AddSingleton<IImageRepository, DiskImageRepository>(); // sin AddHttpClient
 
+        s.Configure<PosSettings>(
+    config.GetSection("PosSettings"));
 
         s.AddSingleton<CartService>();
         s.AddSingleton<KioskService>();

@@ -21,20 +21,18 @@
         </Grid.RowDefinitions>
 
         <StackPanel Grid.Row="1" VerticalAlignment="Center" HorizontalAlignment="Center">
-            <Image Source="{Binding LogoPath}" Stretch="Uniform" Width="200" />
+            <Image Source="{Binding LogoPath, TargetNullValue={x:Null}}"
+       Stretch="Uniform"
+       Width="200" />
             <!--<TextBlock Text="{Binding Marca.NombreNegocio}" HorizontalAlignment="Center"
                        FontSize="44" FontWeight="Bold" Foreground="{StaticResource PrimarioBrush}" />-->
-            <TextBlock Text="V2.8.0" HorizontalAlignment="Center" Margin="0,6,0,0"
+            <TextBlock Text="V3.0.0" HorizontalAlignment="Center" Margin="0,6,0,0"
                        FontSize="12" FontWeight="Bold" Foreground="{StaticResource PrimarioBrush}" />
             <TextBlock Text="{Binding Marca.TituloBienvenida}" HorizontalAlignment="Center" Margin="0,12,0,0"
                        FontSize="26" FontWeight="Bold" Foreground="{StaticResource PrimarioOscuroBrush}" />
             <TextBlock Text="{Binding Marca.SubtituloBienvenida}" HorizontalAlignment="Center" Margin="0,6,0,0"
                        FontSize="15" FontStyle="Italic" Foreground="{StaticResource AcentoBrush}" />
-
-            <MahApps:ProgressRing HorizontalAlignment="Center" VerticalAlignment="Center" Height="50" Width="50" Foreground="{DynamicResource PrimarioOscuroBrush}"
-                  IsActive="{Binding IsLoading}"
-                  Visibility="{Binding IsLoading, Converter={StaticResource BoolToVisibilityConverter}}" />
-            <ItemsControl ItemsSource="{Binding Categorias}" Margin="0,0,0,0">
+            <ItemsControl ItemsSource="{Binding Categorias}" Visibility="{Binding AvailableCategory, Converter={StaticResource BoolToVisibilityConverter}}" Margin="0,0,0,0">
                 <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>
                         <WrapPanel HorizontalAlignment="Center" />
@@ -49,6 +47,14 @@
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
+            <Button Content="{Binding BtnStart}" Style="{StaticResource BotonPrimario}"
+                                Margin="5"
+                                Command="{Binding DataContext.StartAppCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                CommandParameter="{Binding}"
+                                Visibility="{Binding BtnStartAppEnabled, Converter={StaticResource BoolToVisibilityConverter}}"/>
+            <MahApps:ProgressRing HorizontalAlignment="Center" VerticalAlignment="Center" Height="50" Width="50" Foreground="{DynamicResource PrimarioOscuroBrush}"
+                  IsActive="{Binding IsLoading}"
+                  Visibility="{Binding IsLoading, Converter={StaticResource BoolToVisibilityConverter}}" />
         </StackPanel>
 
         <!--<TextBlock Grid.Row="2" Text="{Binding Marca.SloganPie}"
@@ -60,6 +66,7 @@
                 Margin="10"
                 HorizontalAlignment="Left" VerticalAlignment="Top"
                 Style="{StaticResource BotonPrimario}"
+                Visibility="{Binding AvailableCategory, Converter={StaticResource BoolToVisibilityConverter}}"
                 Command="{Binding DataContext.SalirKioskoCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" />
     </Grid>
 </UserControl>
