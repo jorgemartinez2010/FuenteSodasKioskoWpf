@@ -10,13 +10,19 @@
     <Color x:Key="AcentoColor">#7CB342</Color>
     <Color x:Key="FondoColor">#F4F6F4</Color>-->
 
-    <SolidColorBrush x:Key="PrimarioBrush"        Color="#C9020F" />
-    <!-- rojo fuerte -->
+    <SolidColorBrush x:Key="PrimarioBrush" Color="#000000"/>
+    <SolidColorBrush x:Key="PrimarioOscuroBrush" Color="#000000"/>
+    <SolidColorBrush x:Key="AcentoBrush" Color="#000000"/>
+    <SolidColorBrush x:Key="FondoBrush" Color="#000000"/>
+    <SolidColorBrush x:Key="TextoSobrePrimarioBrush" Color="#FFFFFF"/>
+    
+    <!--<SolidColorBrush x:Key="PrimarioBrush"        Color="#C9020F" />
+    --><!-- rojo fuerte --><!--
     <SolidColorBrush x:Key="PrimarioOscuroBrush"  Color="#B3020D" />
-    <!-- rojo oscuro -->
+    --><!-- rojo oscuro --><!--
     <SolidColorBrush x:Key="AcentoBrush"          Color="#EA2531" />
-    <!-- rojo claro/acento -->
-    <SolidColorBrush x:Key="FondoBrush"           Color="#F6F3F3" />
+    --><!-- rojo claro/acento --><!--
+    <SolidColorBrush x:Key="FondoBrush"           Color="#F6F3F3" />-->
     <!-- fondo neutro -->
     <SolidColorBrush x:Key="SuperficieBrush"      Color="#FFFFFF" />
     <SolidColorBrush x:Key="TextoBrush"           Color="#2A1F1F" />
@@ -29,7 +35,7 @@
          BOTONES (tipo píldora con esquinas redondeadas)
          =========================================================== -->
     <Style x:Key="BotonPrimario" TargetType="Button">
-        <Setter Property="Background" Value="{StaticResource PrimarioBrush}" />
+        <Setter Property="Background" Value="{DynamicResource PrimarioBrush}" />
         <Setter Property="Foreground" Value="White" />
         <Setter Property="FontSize" Value="18" />
         <Setter Property="FontWeight" Value="Bold" />
@@ -60,12 +66,12 @@
     </Style>
 
     <Style x:Key="BotonAcento" TargetType="Button" BasedOn="{StaticResource BotonPrimario}">
-        <Setter Property="Background" Value="{StaticResource AcentoBrush}" />
+        <Setter Property="Background" Value="{DynamicResource AcentoBrush}" />
     </Style>
 
     <Style x:Key="BotonContorno" TargetType="Button">
-        <Setter Property="Background" Value="{StaticResource SuperficieBrush}" />
-        <Setter Property="Foreground" Value="{StaticResource PrimarioBrush}" />
+        <Setter Property="Background" Value="{DynamicResource  SuperficieBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource  PrimarioBrush}" />
         <Setter Property="FontSize" Value="15" />
         <Setter Property="FontWeight" Value="Bold" />
         <Setter Property="Height" Value="44" />
@@ -75,7 +81,7 @@
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
                     <Border x:Name="bd" Background="{TemplateBinding Background}" CornerRadius="22"
-                            BorderBrush="{StaticResource PrimarioBrush}" BorderThickness="2"
+                            BorderBrush="{DynamicResource  PrimarioBrush}" BorderThickness="2"
                             Padding="{TemplateBinding Padding}" SnapsToDevicePixels="True">
                         <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Border>
@@ -91,7 +97,7 @@
 
     <!-- Botón circular - / + para cantidades -->
     <Style x:Key="BotonRedondo" TargetType="Button">
-        <Setter Property="Background" Value="{StaticResource AcentoBrush}" />
+        <Setter Property="Background" Value="{DynamicResource  AcentoBrush}" />
         <Setter Property="Foreground" Value="White" />
         <Setter Property="FontSize" Value="20" />
         <Setter Property="FontWeight" Value="Bold" />
@@ -138,7 +144,7 @@
                             <Setter TargetName="bd" Property="Opacity" Value="0.82" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
-                            <Setter TargetName="bd" Property="Background" Value="{StaticResource GrisDeshabilitadoBrush}" />
+                            <Setter TargetName="bd" Property="Background" Value="{DynamicResource  GrisDeshabilitadoBrush}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>

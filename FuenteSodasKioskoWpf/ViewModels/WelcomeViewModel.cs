@@ -25,6 +25,7 @@ public partial class WelcomeViewModel : BaseViewModel
     private readonly BackgroundService _background;
     private readonly KioskService _kioskService;
     private readonly IXMLService _xmlService;
+    private readonly IThemeProvider _marcaProvider;
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(LogoPath))]
     private Marca marca = new();
@@ -38,9 +39,9 @@ public partial class WelcomeViewModel : BaseViewModel
                 return null;
 
             return Path.Combine(
-                AppDomain.CurrentDomain.BaseDirectory,
-                "imagenes_productos",
-                Marca.Logo);
+                    AppDomain.CurrentDomain.BaseDirectory,
+                    "Resources", "Images",
+                    Marca.Logo);
         }
     }
 
@@ -54,9 +55,10 @@ public partial class WelcomeViewModel : BaseViewModel
     [ObservableProperty] private bool _availableCategory = false;
     [ObservableProperty] private string _btnStart = "Iniciar";
     [ObservableProperty] private bool _btnStartAppEnabled = true;
-    public WelcomeViewModel(IOptions<PosSettings> options, IMenuRepository repo, CartService carrito, NavigationService nav, BackgroundService background, KioskService kioskService, IXMLService xmlService)
+    public WelcomeViewModel(IOptions<PosSettings> options, IThemeProvider marcaProvider, IMenuRepository repo, CartService carrito, NavigationService nav, BackgroundService background, KioskService kioskService, IXMLService xmlService)
     {
         _posSettings = options.Value;
+        _marcaProvider = marcaProvider;
         _repo = repo;
         _carrito = carrito;
         _nav = nav;
@@ -69,7 +71,7 @@ public partial class WelcomeViewModel : BaseViewModel
         // Nuevo cliente: limpiamos el carrito al volver a la bienvenida.
         _carrito.Vaciar();
 
-        Marca = await _repo.ObtenerMarcaAsync();
+        Marca = _marcaProvider.Theme;
         Debug.WriteLine($"Marca: {Marca?.TituloBienvenida}, Logo: {Marca?.Logo}");
         if (Origen != WelcomeOrigen.StartApp && Origen != WelcomeOrigen.SignOff)
         {

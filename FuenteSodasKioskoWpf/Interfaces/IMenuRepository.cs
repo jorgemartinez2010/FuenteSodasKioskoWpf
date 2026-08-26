@@ -3,6 +3,7 @@ using System.Collections.ObjectModel;
 using System.Threading.Tasks;
 using FuenteSodasKioskoWpf.Models;
 using FuenteSodasKioskoWpf.Utilities;
+using Microsoft.Extensions.Configuration;
 
 namespace FuenteSodasKioskoWpf.Interfaces;
 
@@ -18,7 +19,6 @@ namespace FuenteSodasKioskoWpf.Interfaces;
 /// </summary>
 public interface IMenuRepository
 {
-    Task<Marca> ObtenerMarcaAsync();
     Task<Result<ObservableCollection<POSCodeMenuButton>>> GetCategoriesAndSubCategories(int Tipo, string MTrigger);
     Task<Result<ObservableCollection<Product>>> GetProducts(int Tipo, string MTrigger, CancellationToken cancellationToken = default);
     Task<Result<MenuModifiersResponse>> GetMenuModifiers(string MTrigger);

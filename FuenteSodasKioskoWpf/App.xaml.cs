@@ -15,6 +15,7 @@ using System.Net.Http;
 using System.Threading;
 using System.Windows;
 using System.Windows.Markup;
+using System.Windows.Media;
 
 namespace FuenteSodasKioskoWpf;
 
@@ -22,8 +23,23 @@ public partial class App : Application
 {
     public static IServiceProvider Services { get; private set; } = null!;
     private FocusGuardService? _focusGuard;
+    private static void AplicarTema(Marca marca)
+    {
+        Application.Current.Resources["PrimarioBrush"] = CrearBrush(marca.ColorPrimario);
+        Application.Current.Resources["PrimarioOscuroBrush"] = CrearBrush(marca.ColorPrimarioOscuro);
+        Application.Current.Resources["AcentoBrush"] = CrearBrush(marca.ColorAcento);
+        Application.Current.Resources["FondoBrush"] = CrearBrush(marca.ColorFondo);
+        Application.Current.Resources["TextoSobrePrimarioBrush"] = CrearBrush(marca.ColorTextoSobrePrimario);
+    }
 
-    protected override void OnStartup(StartupEventArgs e)
+    private static SolidColorBrush CrearBrush(string hex)
+    {
+        var color = (Color)ColorConverter.ConvertFromString(hex);
+        var brush = new SolidColorBrush(color);
+        brush.Freeze(); // inmutable: mejor performance, ya no cambia hasta reiniciar la app
+        return brush;
+    }
+    protected override async void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
 
@@ -54,12 +70,23 @@ public partial class App : Application
         ConfigureServices(sc);
         Services = sc.BuildServiceProvider();
 
+        // Primer arranque: si no hay config de marca, mostrar asistente en vez del kiosco.
+        //var configService = Services.GetRequiredService<IThemeConfigService>();
+        //if (!configService.ExisteConfiguracion())
+        //{
+        //    var setupWindow = Services.GetRequiredService<SetupWindow>();
+        //    setupWindow.Show();
+        //    return;
+        //}
+
+        var marcaProvider = Services.GetRequiredService<IThemeProvider>();
+        await marcaProvider.InicializarAsync();
+        AplicarTema(marcaProvider.Theme);
+
         var window = Services.GetRequiredService<MainWindow>();
         Services.GetRequiredService<PosCartSyncService>();
-
         window.Show();
     }
-
     private static void ConfigureServices(IServiceCollection s)
     {
         // ---- Configuración (appsettings.json) ----
@@ -79,7 +106,9 @@ public partial class App : Application
             s.AddSingleton<IMenuRepository>(_ => new SqlMenuRepository(cs));
             s.AddSingleton<ImageService>(_ => new ImageService(cs));
         }
-        string carpetaImagenes = Path.Combine(AppContext.BaseDirectory, "imagenes_productos");
+        string carpetaImagenes = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
+            "FuenteSodasKiosko", "imagenes_productos");
 
         s.Configure<DiskImageOptions>(o => o.Carpeta = carpetaImagenes);
 
@@ -100,6 +129,8 @@ public partial class App : Application
         s.AddSingleton<IImageLoader, WpfBitmapLoader>();         // singleton — sin estado
         s.AddSingleton<IImageResolverService, ImageResolverService>();
         s.AddSingleton<ITouchKeyboardService, TouchKeyboardService>();
+        s.Configure<ThemeConfig>(config.GetSection("Marca"));
+        s.AddSingleton<IThemeProvider, MarcaProvider>();
         // ---- Ventana y ViewModels ----
         s.AddSingleton<MainViewModel>();
         s.AddSingleton<MainWindow>();

@@ -24,6 +24,7 @@ public partial class MenuViewModel : BaseViewModel
     private readonly BackgroundService _background;
     private readonly IXMLService _xmlService;
     private readonly CallbackViewModel _callbackViewModel;
+    private readonly IThemeProvider _marcaProvider;
     private CancellationTokenSource? _ctsProductos;
     private CancellationTokenSource? _ctsImagenes;
 
@@ -51,15 +52,16 @@ public partial class MenuViewModel : BaseViewModel
                 return null;
 
             return Path.Combine(
-                AppDomain.CurrentDomain.BaseDirectory,
-                "imagenes_productos",
-                Marca.Logo);
+            AppDomain.CurrentDomain.BaseDirectory,
+            "Resources", "Images",
+            Marca.Logo);
         }
     } 
     private bool CanOpenCardBeneficios() => HayItems;
 
-    public MenuViewModel(IMenuRepository repo,IImageResolverService imageResolverService, ImageService imageService, CartService carrito, NavigationService nav, BackgroundService background, IXMLService xmlService, CallbackViewModel callbackViewModel)
+    public MenuViewModel(IMenuRepository repo, IThemeProvider marcaProvider, IImageResolverService imageResolverService, ImageService imageService, CartService carrito, NavigationService nav, BackgroundService background, IXMLService xmlService, CallbackViewModel callbackViewModel)
     {
+        _marcaProvider = marcaProvider;
         _repo = repo;
         _imageResolverService = imageResolverService;
         _imageService = imageService;
@@ -86,9 +88,9 @@ public partial class MenuViewModel : BaseViewModel
 
     public override async Task LoadAsync()
     {
-        IsBusy = true; 
+        IsBusy = true;
 
-        Marca = await _repo.ObtenerMarcaAsync();
+        Marca = _marcaProvider.Theme;
         Categorias.Clear();
         var watch = System.Diagnostics.Stopwatch.StartNew();
         var result = await _repo.GetCategoriesAndSubCategories(2, "");
