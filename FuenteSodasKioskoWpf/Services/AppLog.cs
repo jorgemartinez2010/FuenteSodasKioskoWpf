@@ -13,10 +13,12 @@ namespace FuenteSodasKioskoWpf.Services;
 public static class AppLog
 {
     public static string RutaLog =>
+        //Path.Combine(
+        //    Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+        //    "FuenteSodasKiosko", "errores_kiosko.log");
         Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "FuenteSodasKiosko", "errores_kiosko.log");
-
+                AppContext.BaseDirectory,
+                "logs", "errores_kiosko.log");
     public static void Registrar(string contexto, Exception ex)
     {
         try

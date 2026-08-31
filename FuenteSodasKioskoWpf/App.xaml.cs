@@ -107,15 +107,15 @@ public partial class App : Application
             s.AddSingleton<ImageService>(_ => new ImageService(cs));
         }
         string carpetaImagenes = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
-            "FuenteSodasKiosko", "imagenes_productos");
+            AppContext.BaseDirectory,
+            "imagenes_productos");
 
         s.Configure<DiskImageOptions>(o => o.Carpeta = carpetaImagenes);
 
         s.AddSingleton<IImageRepository, DiskImageRepository>(); // sin AddHttpClient
 
         s.Configure<PosSettings>(
-    config.GetSection("PosSettings"));
+        config.GetSection("PosSettings"));
 
         s.AddSingleton<CartService>();
         s.AddSingleton<KioskService>();
