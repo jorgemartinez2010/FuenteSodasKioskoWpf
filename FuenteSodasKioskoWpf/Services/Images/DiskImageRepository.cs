@@ -89,10 +89,9 @@ namespace FuenteSodasKioskoWpf.Services.Images
                     {
                         Debug.WriteLine($"[Descarga] {upc14} → sin imagen propia, descargando imagen Empty");
                         string urlCorregida = response.Headers.Location.IsAbsoluteUri
-                        ? location.Replace("infqasdbcdd02", "192.168.248.41",
+                        ? location.Replace("infqasdbcdd02", IpSit,
                                            StringComparison.OrdinalIgnoreCase)
-                        : $"http://192.168.248.41{location}";
-
+                        : $"http://{IpSit}{location}";
                         Debug.WriteLine($"[Descarga] Redirigido → {urlCorregida}");
                         response = await _httpClient.GetAsync(urlCorregida);
                     }
