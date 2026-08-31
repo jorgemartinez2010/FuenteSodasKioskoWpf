@@ -18,14 +18,14 @@ namespace FuenteSodasKioskoWpf.Services.Images
     {
         private static readonly string[] _extensiones = [".png", ".jpg", ".jpeg", ".bmp"];
         private readonly string _carpeta;
+        private readonly PosSettings _posSettings;
         private readonly HttpClient _httpClient;
         private readonly ConcurrentDictionary<string, Task<string?>> _descargasEnCurso = new();
-
         public DiskImageRepository(IOptions<DiskImageOptions> options)
         {
             _carpeta = options.Value.Carpeta;
             Directory.CreateDirectory(_carpeta);
-
+            _posSettings = options.Value.PosSettings;
             // Handler propio — garantiza AllowAutoRedirect = false sin depender de DI
             _httpClient = new HttpClient(new HttpClientHandler
             {
@@ -61,7 +61,9 @@ namespace FuenteSodasKioskoWpf.Services.Images
         {
             try
             {
-                string urlImagen = $"http://192.168.248.41/imgcontent/{upc14}/{upc14}.1.jpg";
+                var IpSit = _posSettings.IpSitCasaLey;
+                Debug.WriteLine($"[Descarga] Iniciando descarga para {upc14} desde {IpSit}");
+                string urlImagen = $"http://{IpSit}/imgcontent/{upc14}/{upc14}.1.jpg";
                 string rutaLocal = Path.Combine(_carpeta, $"{upc14}.jpg");
 
                 Debug.WriteLine($"[Descarga] GET → {urlImagen}");

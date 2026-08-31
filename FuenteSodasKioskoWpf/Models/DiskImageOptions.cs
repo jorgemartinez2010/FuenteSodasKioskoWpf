@@ -9,6 +9,7 @@ namespace FuenteSodasKioskoWpf.Models
     public class DiskImageOptions
     {
         public string Carpeta { get; set; } = string.Empty;
+        public PosSettings? PosSettings { get; set; }
     }
 }
 

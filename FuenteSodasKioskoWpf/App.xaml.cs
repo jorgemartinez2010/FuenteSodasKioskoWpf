@@ -110,7 +110,7 @@ public partial class App : Application
             AppContext.BaseDirectory,
             "imagenes_productos");
 
-        s.Configure<DiskImageOptions>(o => o.Carpeta = carpetaImagenes);
+        s.Configure<DiskImageOptions>(o => { o.Carpeta = carpetaImagenes; o.PosSettings = config.GetSection("PosSettings").Get<PosSettings>(); });
 
         s.AddSingleton<IImageRepository, DiskImageRepository>(); // sin AddHttpClient
 
