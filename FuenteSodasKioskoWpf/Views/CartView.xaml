@@ -4,95 +4,475 @@
              xmlns:vm="clr-namespace:FuenteSodasKioskoWpf.ViewModels"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
              mc:Ignorable="d"
              d:DataContext="{d:DesignInstance Type=vm:CartViewModel}">
 
-    <Grid Margin="16,14" Background="{StaticResource FondoBrush}">
-        <!--<Grid.Background>
-            <Binding Path="Background" />
-        </Grid.Background>-->
-        
+    <Grid Background="{StaticResource FondoBrush}">
+
         <Grid.RowDefinitions>
-            <RowDefinition Height="Auto" />
+            <!-- Header -->
+            <RowDefinition Height="146" />
+
+            <!-- Contenido -->
             <RowDefinition Height="*" />
-            <RowDefinition Height="Auto" />
+
+            <!-- Footer -->
+            <RowDefinition Height="340" />
         </Grid.RowDefinitions>
 
-        <!-- Encabezado -->
-        <Grid Grid.Row="0" Margin="0,0,0,8">
+
+        <!-- ========================================================= -->
+        <!-- HEADER                                                     -->
+        <!-- ========================================================= -->
+
+        <Grid Grid.Row="0"
+          Background="{StaticResource PrimarioBrush}">
+
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="Auto" />
-                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
-            <Button Grid.Column="0" Content="Cerrar" Style="{StaticResource BotonContorno}"
-                    Command="{Binding CerrarCommand}" />
-            <TextBlock Grid.Column="1" Text="CARRITO" HorizontalAlignment="Center" VerticalAlignment="Center"
-                       FontSize="24" FontWeight="Bold" Foreground="{StaticResource PrimarioBrush}" />
+
+
+            <!-- Botón regresar -->
+            <Button Grid.Column="0" Width="68"
+                Height="68" Margin="38,0,20,0"
+                Command="{Binding CerrarCommand}" Cursor="Hand">
+                <Button.Template>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{StaticResource ColorBotonRegresar}" CornerRadius="12">
+                            <TextBlock VerticalAlignment="Center" HorizontalAlignment="Center">
+                                <TextBlock.RenderTransform>
+                                    <ScaleTransform ScaleX="0.7" ScaleY="1.3"/>
+                                </TextBlock.RenderTransform>
+                            <iconPacks:PackIconMaterial Grid.Column="0" Width="20" Height="20"
+                                 VerticalAlignment="Center"
+                                 Foreground="White"
+                                 HorizontalAlignment="Center"
+                                 Kind="LessThan" />
+                            </TextBlock>
+                        </Border>
+                    </ControlTemplate>
+                </Button.Template>
+            </Button>
+            
+            <!-- Títulos -->
+            <StackPanel Grid.Column="1"
+                    VerticalAlignment="Center">
+
+                <TextBlock Text="Tu pedido"
+                       FontSize="43"
+                       FontWeight="Bold"
+                       FontFamily="{StaticResource FreshDisplay}"
+                       Foreground="White"/>
+
+                <TextBlock Text="{Binding TotalArticulos, StringFormat={}{0} artículos}"
+                       FontSize="22"
+                       FontFamily="{StaticResource FreshDisplayLight}"
+                       Foreground="#D8E6DA"
+                       Margin="0,3,0,0"/>
+            </StackPanel>
+
+
+            <!-- Carrito -->
+            <TextBlock Grid.Column="2"
+                   Text="&#xE7BF;"
+                   FontFamily="Segoe MDL2 Assets"
+                   FontSize="38"
+                   Foreground="White"
+                   VerticalAlignment="Center"
+                   Margin="0,0,42,0"/>
         </Grid>
 
-        <!-- Líneas -->
-        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+
+
+        <!-- ========================================================= -->
+        <!-- LISTA DE PRODUCTOS                                         -->
+        <!-- ========================================================= -->
+
+        <ScrollViewer Grid.Row="1"
+                  VerticalScrollBarVisibility="Auto"
+                  HorizontalScrollBarVisibility="Disabled"
+                  Padding="34,22,34,20">
+
             <ItemsControl ItemsSource="{Binding Lineas}">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
-                        <Border Background="White" BorderBrush="{StaticResource BordeBrush}" BorderThickness="1"
-                                CornerRadius="12" Padding="10" Margin="0,5">
+                        <Border Background="White"
+                            CornerRadius="24"
+                            Margin="0,0,0,22"
+                            Padding="10">
+                            <Border.Effect>
+                                <DropShadowEffect
+                                    Color="#000000"
+                                    BlurRadius="24"
+                                    ShadowDepth="7"
+                                    Direction="270"
+                                    Opacity="0.14"/>
+                            </Border.Effect>
                             <Grid>
                                 <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto" />
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
-                                    <ColumnDefinition Width="Auto" />
+                                    <!-- Imagen -->
+                                    <ColumnDefinition Width="150"/>
+                                    <!-- Información -->
+                                    <ColumnDefinition Width="*"/>
+                                    <!-- Controles -->
+                                    <ColumnDefinition Width="180"/>
+                                    <!-- Eliminar -->
                                 </Grid.ColumnDefinitions>
+                                <!-- ================================================= -->
+                                <!-- IMAGEN                                             -->
+                                <!-- ================================================= -->
 
-                                <Grid Grid.Column="0" Width="56" Height="56" VerticalAlignment="Center">
-                                    <Border Background="#E3E8E3" CornerRadius="8" />
-                                    <Image Source="{Binding Imagen}" Stretch="UniformToFill" />
+                                <Border Grid.Column="0"
+                                    Width="146"
+                                    Height="146"
+                                    Background="#EFF3EF"
+                                    CornerRadius="18"
+                                    VerticalAlignment="Center">
+
+                                    <Image Source="{Binding Imagen}"
+                                       Stretch="Uniform"
+                                       Margin="12"/>
+                                </Border>
+
+
+                                <!-- ================================================= -->
+                                <!-- INFORMACIÓN                                         -->
+                                <!-- ================================================= -->
+
+                                <StackPanel Grid.Column="1"
+                                        VerticalAlignment="Center"
+                                        Margin="22,0,20,0">
+
+                                    <TextBlock Text="{Binding Descripcion}"
+                                           FontSize="28"
+                                           FontWeight="Bold"
+                                           FontFamily="{StaticResource FreshDisplay}"
+                                           Foreground="{StaticResource TextoBrush}"
+                                           TextWrapping="Wrap"/>
+
+                                    <TextBlock Text="{Binding ResumenOpciones}"
+                                           FontSize="16"
+                                           Foreground="{StaticResource Texto2Brush}"
+                                           FontFamily="{StaticResource FreshDisplayLight}"
+                                           TextWrapping="Wrap"
+                                           Margin="0,8,0,0"
+                                           Visibility="{Binding TieneOpciones,
+                                               Converter={StaticResource BoolToVis}}"/>
+
+                                    <TextBlock Text="{Binding PrecioUnitarioTexto}"
+                                           FontSize="30"
+                                           FontWeight="Bold"
+                                           FontFamily="{StaticResource FreshDisplay}"
+                                           Foreground="{StaticResource PrimarioBrush}"
+                                           Margin="0,12,0,0"/>
+                                </StackPanel>
+
+
+                                <!-- ================================================= -->
+                                <!-- CONTROLES DE CANTIDAD                              -->
+                                <!-- ================================================= -->
+
+
+                                <Grid Grid.Column="2" Margin="0,0,10,0">
+
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="*"/>
+                                        <RowDefinition Height="*"/>
+                                    </Grid.RowDefinitions>
+
+
+                                    <!-- PAPELERA -->
+                                    <Button Grid.Row="0"
+                                    Width="44"
+                                    Height="44"
+                                    HorizontalAlignment="Right"
+                                    VerticalAlignment="Bottom"
+                                    Command="{Binding DataContext.QuitarCommand,
+                                        RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                    CommandParameter="{Binding}"
+                                    Cursor="Hand">
+
+                                        <Button.Template>
+                                            <ControlTemplate TargetType="Button">
+                                                <Border Background="Transparent"
+                                                    CornerRadius="12">
+                                                    <iconPacks:PackIconMaterial
+                                                        Width="23"
+                                                        Height="23"
+                                                        Opacity="0.4"
+                                                        VerticalAlignment="Center"
+                                                        HorizontalAlignment="Center"
+                                                        Kind="TrashCanOutline"/>
+                                                </Border>
+                                            </ControlTemplate>
+                                        </Button.Template>
+                                    </Button>
+
+
+                                    <!-- CANTIDAD -->
+                                    <StackPanel Grid.Row="1"
+                                        Orientation="Horizontal"
+                                        HorizontalAlignment="Right"
+                                        VerticalAlignment="Center">
+
+                                        <!-- MENOS -->
+                                        <Button Width="44"
+                                        Height="44"
+                                        Margin="0,0,8,0"
+                                        Command="{Binding DataContext.MenosCommand,
+                                            RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                        CommandParameter="{Binding}"
+                                        Cursor="Hand">
+
+                                            <Button.Template>
+                                                <ControlTemplate TargetType="Button">
+
+                                                    <Border Background="#F0F0F0"
+                                                        CornerRadius="12">
+                                                        <Border Width="12"
+                                                            Height="4"
+                                                            Background="#102015"
+                                                            HorizontalAlignment="Center"
+                                                            VerticalAlignment="Center"/>
+
+                                                    </Border>
+
+                                                </ControlTemplate>
+                                            </Button.Template>
+
+                                        </Button>
+
+
+
+                                        <!-- CANTIDAD -->
+                                        <TextBlock Text="{Binding Cantidad}"
+                                           Width="55"
+                                           FontSize="30"
+                                           FontWeight="Bold"
+                                           Foreground="{StaticResource TextoBrush}"
+                                           TextAlignment="Center"
+                                           VerticalAlignment="Center"/>
+
+
+                                        <!-- PLUS -->
+                                        <Button Width="44"
+                                            Height="44"
+                                            Margin="0"
+                                            Command="{Binding DataContext.MasCommand,
+                                                RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                            CommandParameter="{Binding}"
+                                            Cursor="Hand">
+
+                                            <Button.Template>
+                                                <ControlTemplate TargetType="Button">
+
+                                                    <Border Background="#F0F0F0"
+                                                        CornerRadius="12">
+
+                                                        <Grid Width="16"
+                                                            Height="16">
+
+                                                            <!-- Línea horizontal -->
+                                                            <Border Width="12"
+                                                            Height="4"
+                                                            Background="{StaticResource PrimarioBrush}"
+                                                            HorizontalAlignment="Center"
+                                                            VerticalAlignment="Center"/>
+
+                                                            <!-- Línea vertical -->
+                                                            <Border Width="4"
+                                                            Height="12"
+                                                            Background="{StaticResource PrimarioBrush}"
+                                                            HorizontalAlignment="Center"
+                                                            VerticalAlignment="Center"/>
+
+                                                        </Grid>
+
+                                                    </Border>
+
+                                                </ControlTemplate>
+                                            </Button.Template>
+
+                                        </Button>
+
+
+                                    </StackPanel>
+
                                 </Grid>
 
-                                <StackPanel Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center">
-                                    <TextBlock Text="{Binding Descripcion}" FontWeight="Bold" FontSize="15" TextWrapping="Wrap" />
-                                    <TextBlock Text="{Binding ResumenOpciones}" FontSize="12" Foreground="{StaticResource Texto2Brush}"
-                                               TextWrapping="Wrap"
-                                               Visibility="{Binding TieneOpciones, Converter={StaticResource BoolToVis}}" />
-                                    <TextBlock Text="{Binding PrecioUnitarioTexto}" FontWeight="Bold"
-                                               Foreground="{StaticResource TextoBrush}" Margin="0,2,0,0" />
-                                </StackPanel>
+                                <!-- ================================================= -->
+                                <!-- ELIMINAR                                            -->
+                                <!-- ================================================= -->
 
-                                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-                                    <Button Content="–" Style="{StaticResource BotonRedondo}" Width="34" Height="34"
-                                            Command="{Binding DataContext.MenosCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                            CommandParameter="{Binding}" />
-                                    <TextBlock Text="{Binding Cantidad}" FontWeight="Bold" Width="26"
-                                               TextAlignment="Center" VerticalAlignment="Center" Margin="4,0" />
-                                    <Button Content="+" Style="{StaticResource BotonRedondo}" Width="34" Height="34"
-                                            Command="{Binding DataContext.MasCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                            CommandParameter="{Binding}" />
-                                </StackPanel>
 
-                                <Button Grid.Column="3" Content="Quitar" Style="{StaticResource BotonContorno}"
-                                        Height="32" FontSize="11" Margin="8,0,0,0"
-                                        Command="{Binding DataContext.QuitarCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                        CommandParameter="{Binding}" />
                             </Grid>
+
                         </Border>
+
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
+
             </ItemsControl>
+
         </ScrollViewer>
 
-        <!-- Pie -->
-        <Grid Grid.Row="2" Margin="0,8,0,0">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="Auto" />
-            </Grid.ColumnDefinitions>
-            <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                <TextBlock Text="Total a pagar" FontSize="14" Foreground="{StaticResource Texto2Brush}" />
-                <TextBlock Text="{Binding TotalTexto}" FontSize="26" FontWeight="Bold" Foreground="{StaticResource TextoBrush}" />
-            </StackPanel>
-            <Button Grid.Column="1" Content="Hacer pedido" Style="{StaticResource BotonPrimario}"
-                    IsEnabled="{Binding HayItems}" Command="{Binding HacerPedidoCommand}" />
-        </Grid>
+
+
+        <!-- ========================================================= -->
+        <!-- FOOTER                                                     -->
+        <!-- ========================================================= -->
+
+        <Border Grid.Row="2"
+            Background="White"
+            CornerRadius="30,30,0,0"
+            Padding="38,28,38,32">
+
+            <Grid>
+
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+
+                <!-- ================================================= -->
+                <!-- SUBTOTAL                                           -->
+                <!-- ================================================= -->
+
+                <Grid Grid.Row="0"
+                  Margin="0,0,0,12">
+
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <TextBlock Grid.Column="0"
+                           Text="Subtotal"
+                           FontSize="22"
+                           FontFamily="{StaticResource FreshDisplayLight}"
+                           Foreground="{StaticResource Texto2Brush}"/>
+
+                    <TextBlock Grid.Column="1"
+                           Text="{Binding TotalTexto}"
+                           FontFamily="{StaticResource FreshDisplay}"
+                           FontSize="23"
+                           FontWeight="Regular"
+                           Foreground="{StaticResource TextoBrush}"/>
+                </Grid>
+
+
+                <!-- ================================================= -->
+                <!-- ARTÍCULOS                                           -->
+                <!-- ================================================= -->
+
+                <Grid Grid.Row="1"
+                  Margin="0,0,0,22">
+
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <TextBlock Grid.Column="0"
+                           Text="Artículos"
+                           FontSize="22"
+                           FontFamily="{StaticResource FreshDisplayLight}"
+                           Foreground="{StaticResource Texto2Brush}"/>
+
+                    <TextBlock Grid.Column="1"
+                           Text="{Binding TotalArticulos}"
+                           FontSize="23"
+                           FontFamily="{StaticResource FreshDisplay}"
+                           FontWeight="Regular"
+                           Foreground="{StaticResource TextoBrush}"/>
+                </Grid>
+
+
+                <!-- ================================================= -->
+                <!-- TOTAL                                               -->
+                <!-- ================================================= -->
+
+                <Grid Grid.Row="2"
+                  Margin="0,0,0,26">
+
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <TextBlock Grid.Column="0"
+                           Text="Total a pagar"
+                           FontSize="30"
+                           FontWeight="Bold"
+                           FontFamily="{StaticResource FreshDisplay}"
+                           Foreground="{StaticResource TextoBrush}"
+                           VerticalAlignment="Center"/>
+
+                    <TextBlock Grid.Column="1"
+                           Text="{Binding TotalTexto}"
+                           FontSize="48"
+                           FontWeight="Bold"
+                           FontFamily="{StaticResource FreshDisplay}"
+                           Foreground="{StaticResource PrimarioBrush}"
+                           VerticalAlignment="Center"/>
+                </Grid>
+
+
+                <!-- ================================================= -->
+                <!-- BOTONES                                             -->
+                <!-- ================================================= -->
+
+                <Grid Grid.Row="3">
+
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="250"/>
+                        <ColumnDefinition Width="20"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+
+                    <!-- Seguir pidiendo -->
+                    <Button Grid.Column="0"
+                        Content="SEGUIR PIDIENDO"
+                        Height="76"
+                        FontSize="28"
+                        Style="{StaticResource BotonContorno}"
+                        FontWeight="Bold"
+                        Foreground="{StaticResource PrimarioBrush}"
+                        Background="White"
+                        FontFamily="{StaticResource FreshDisplay}"
+                        BorderBrush="{StaticResource PrimarioBrush}"
+                        BorderThickness="2"
+                        Cursor="Hand"
+                        Command="{Binding CerrarCommand}"/>
+
+
+                    <!-- Pagar -->
+                    <Button Height="76" Grid.Column="2" Style="{StaticResource BotonPrimario}"
+                    IsEnabled="{Binding HayItems}" Command="{Binding HacerPedidoCommand}" FontSize="34">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Label Foreground="White" Content="Pagar" VerticalAlignment="Center" Grid.Column="0" />
+                            <Border Grid.Column="1" Background="#33FFFFFF" CornerRadius="8" 
+                        HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                        Margin="4">
+                                <Label Foreground="White" Content="{Binding TotalTexto}" 
+                            HorizontalContentAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                        </Grid>
+                    </Button>
+                </Grid>
+            </Grid>
+        </Border>
     </Grid>
 </UserControl>

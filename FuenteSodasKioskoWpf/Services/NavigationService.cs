@@ -1,7 +1,8 @@
-using System;
-using System.Threading.Tasks;
 using FuenteSodasKioskoWpf.ViewModels;
 using Microsoft.Extensions.DependencyInjection;
+using System;
+using System.Threading.Tasks;
+using System.Windows;
 
 namespace FuenteSodasKioskoWpf.Services;
 
@@ -50,4 +51,63 @@ public class NavigationService
             AppLog.MostrarEnPantalla(ex);
         }
     }
+    public bool? MostrarDialogo<TView, TViewModel>(
+    Action<TViewModel>? configurar = null)
+    where TView : Window
+    where TViewModel : BaseViewModel
+    {
+        var vm = _sp.GetRequiredService<TViewModel>();
+
+        configurar?.Invoke(vm);
+
+        var window = _sp.GetRequiredService<TView>();
+
+        window.Owner = Application.Current.MainWindow;
+        window.DataContext = vm;
+
+        return window.ShowDialog();
+    }
+    public async Task<bool?> MostrarDialogoAsync<TView, TViewModel>(
+        Action<TViewModel>? configurar = null)
+        where TView : Window
+        where TViewModel : BaseViewModel
+    {
+        var vm = _sp.GetRequiredService<TViewModel>();
+
+        configurar?.Invoke(vm);
+
+        await CargarSeguroAsync(vm);
+
+        var window = _sp.GetRequiredService<TView>();
+
+        var owner = Application.Current.MainWindow;
+
+        window.Owner = owner;
+        window.DataContext = vm;
+
+        // Permitir que el ViewModel cierre el diálogo
+        Action<bool?> cerrarDialogo = resultado =>
+        {
+            if (window.IsVisible)
+                window.DialogResult = resultado;
+        };
+
+        vm.SolicitarCierre += cerrarDialogo;
+
+        if (owner is MainWindow mainWindow)
+            mainWindow.MostrarOverlay();
+
+        try
+        {
+            return window.ShowDialog();
+        }
+        finally
+        {
+            vm.SolicitarCierre -= cerrarDialogo;
+
+            if (owner is MainWindow mainWindow2)
+                mainWindow2.OcultarOverlay();
+        }
+    }
+
 }

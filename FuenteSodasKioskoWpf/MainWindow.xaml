@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:MahApps="http://metro.mahapps.com/winfx/xaml/controls"
         Title="Kiosko Fuente de Sodas"
-        Height="960" Width="540"
+        Height="Auto" Width="Auto"
         WindowStyle="None"
         ResizeMode="NoResize"
         WindowState="Maximized"
@@ -15,5 +15,15 @@
              La esquina oculta de salida de administrador vive en WelcomeView,
              para no estorbar los botones de las demás pantallas. -->
         <ContentControl Content="{Binding CurrentView}" />
+
+        <Border x:Name="ModalOverlay"
+            Background="#80000000"
+            Visibility="Collapsed"
+            Panel.ZIndex="999" />
+
+        <!--WindowStyle="None"
+        ResizeMode="NoResize"
+        WindowState="Maximized"
+        Topmost="True"-->
     </Grid>
 </Window>

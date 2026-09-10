@@ -48,12 +48,12 @@ public partial class WelcomeViewModel : BaseViewModel
 
     public WelcomeOrigen Origen { get; set; } = WelcomeOrigen.ReturnFromCompleteTransaction;
 
-    public ImageBrush? Background => _background.GetBackgroundBrushWindows(nameof(WelcomeView));
+    //public ImageBrush? Background => _background.GetBackgroundBrushWindows(nameof(WelcomeView));
 
     public ObservableCollection<POSCodeMenuButton> Categorias { get; } = new();
     [ObservableProperty] private bool _isLoading = false;
     [ObservableProperty] private bool _availableCategory = false;
-    [ObservableProperty] private string _btnStart = "Iniciar";
+    [ObservableProperty] private string _btnStart = "INICIAR";
     [ObservableProperty] private bool _btnStartAppEnabled = true;
     public WelcomeViewModel(IOptions<PosSettings> options, IThemeProvider marcaProvider, IMenuRepository repo, CartService carrito, NavigationService nav, BackgroundService background, KioskService kioskService, IXMLService xmlService)
     {
@@ -72,7 +72,7 @@ public partial class WelcomeViewModel : BaseViewModel
         _carrito.Vaciar();
 
         Marca = _marcaProvider.Theme;
-        Debug.WriteLine($"Marca: {Marca?.TituloBienvenida}, Logo: {Marca?.Logo}");
+
         if (Origen != WelcomeOrigen.StartApp && Origen != WelcomeOrigen.SignOff)
         {
             BtnStartAppEnabled = false;
@@ -117,7 +117,7 @@ public partial class WelcomeViewModel : BaseViewModel
     {
         try
         {
-            BtnStart = "Iniciando...";
+            BtnStart = "INICIANDO...";
             IsLoading = true;
 
             var (requestId, responseCode) = await _xmlService.LoginPOS();
@@ -134,13 +134,13 @@ public partial class WelcomeViewModel : BaseViewModel
                 "Inicio de sesión en POS",
                 MessageBoxButton.OK,
                 MessageBoxImage.Warning);
-            BtnStart = "Iniciar";
+            BtnStart = "INICIAR";
             IsLoading = false;
         }
         catch (Exception ex)
         {
             KioskMessageBox.Show(ex.Message, "Ocurrio un error", MessageBoxButton.OK, MessageBoxImage.Warning);
-            BtnStart = "Iniciar";
+            BtnStart = "INICIAR";
             IsLoading = false;
         }
     }

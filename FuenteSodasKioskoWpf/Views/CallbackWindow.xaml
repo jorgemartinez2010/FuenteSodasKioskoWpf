@@ -4,12 +4,14 @@
         xmlns:local="clr-namespace:FuenteSodasKioskoWpf.Views"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-
-Width="500" Height="600"
-
-        
-    Topmost="True"         ShowInTaskbar="False"           AllowsTransparency="True"
-        WindowStyle="None"   WindowState="Maximized"    Background="#AA000000">
+        Width="500"
+        Height="600" 
+        Topmost="True"
+        ShowInTaskbar="False"
+        AllowsTransparency="True"
+        WindowStyle="None"
+        WindowState="Maximized"
+        Background="#AA000000">
 
     <Border Width="500" Height="600" Background="{StaticResource FondoBrush}" CornerRadius="20" BorderThickness="2">
         <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center"

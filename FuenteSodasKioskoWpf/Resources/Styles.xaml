@@ -12,18 +12,14 @@
 
     <SolidColorBrush x:Key="PrimarioBrush" Color="#000000"/>
     <SolidColorBrush x:Key="PrimarioOscuroBrush" Color="#000000"/>
+    <SolidColorBrush x:Key="ColorMedio" Color="#000000"/>
+    <SolidColorBrush x:Key="ColorLight" Color="#000000"/>
     <SolidColorBrush x:Key="AcentoBrush" Color="#000000"/>
     <SolidColorBrush x:Key="FondoBrush" Color="#000000"/>
     <SolidColorBrush x:Key="TextoSobrePrimarioBrush" Color="#FFFFFF"/>
+
+
     
-    <!--<SolidColorBrush x:Key="PrimarioBrush"        Color="#C9020F" />
-    --><!-- rojo fuerte --><!--
-    <SolidColorBrush x:Key="PrimarioOscuroBrush"  Color="#B3020D" />
-    --><!-- rojo oscuro --><!--
-    <SolidColorBrush x:Key="AcentoBrush"          Color="#EA2531" />
-    --><!-- rojo claro/acento --><!--
-    <SolidColorBrush x:Key="FondoBrush"           Color="#F6F3F3" />-->
-    <!-- fondo neutro -->
     <SolidColorBrush x:Key="SuperficieBrush"      Color="#FFFFFF" />
     <SolidColorBrush x:Key="TextoBrush"           Color="#2A1F1F" />
     <SolidColorBrush x:Key="Texto2Brush"          Color="#6B5E5E" />
@@ -34,6 +30,7 @@
     <!-- ===========================================================
          BOTONES (tipo píldora con esquinas redondeadas)
          =========================================================== -->
+    
     <Style x:Key="BotonPrimario" TargetType="Button">
         <Setter Property="Background" Value="{DynamicResource PrimarioBrush}" />
         <Setter Property="Foreground" Value="White" />
@@ -42,10 +39,11 @@
         <Setter Property="Height" Value="56" />
         <Setter Property="Padding" Value="26,0" />
         <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FontFamily" Value="{DynamicResource FreshDisplay}" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
-                    <Border x:Name="bd" Background="{TemplateBinding Background}" CornerRadius="26"
+                    <Border x:Name="bd" Background="{TemplateBinding Background}" CornerRadius="10"
                             Padding="{TemplateBinding Padding}" SnapsToDevicePixels="True">
                         <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Border>
@@ -67,11 +65,13 @@
 
     <Style x:Key="BotonAcento" TargetType="Button" BasedOn="{StaticResource BotonPrimario}">
         <Setter Property="Background" Value="{DynamicResource AcentoBrush}" />
+        <Setter Property="FontFamily" Value="{DynamicResource FreshDisplay}" />
     </Style>
 
     <Style x:Key="BotonContorno" TargetType="Button">
         <Setter Property="Background" Value="{DynamicResource  SuperficieBrush}" />
         <Setter Property="Foreground" Value="{DynamicResource  PrimarioBrush}" />
+        <Setter Property="FontFamily" Value="{DynamicResource FreshDisplay}" />
         <Setter Property="FontSize" Value="15" />
         <Setter Property="FontWeight" Value="Bold" />
         <Setter Property="Height" Value="44" />
@@ -80,7 +80,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
-                    <Border x:Name="bd" Background="{TemplateBinding Background}" CornerRadius="22"
+                    <Border x:Name="bd" Background="{TemplateBinding Background}" CornerRadius="10"
                             BorderBrush="{DynamicResource  PrimarioBrush}" BorderThickness="2"
                             Padding="{TemplateBinding Padding}" SnapsToDevicePixels="True">
                         <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
@@ -95,9 +95,37 @@
         </Setter>
     </Style>
 
+    <Style x:Key="BotonContornoFresh" TargetType="Button">
+        <Setter Property="Background" Value="White"/>
+        <Setter Property="BorderBrush" Value="{StaticResource PrimarioBrush}"/>
+        <Setter Property="BorderThickness" Value="2"/>
+        <Setter Property="Foreground" Value="{StaticResource PrimarioBrush}"/>
+        <Setter Property="FontFamily" Value="{StaticResource FreshDisplay}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+
+                    <Border Background="{TemplateBinding Background}"
+                        BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}"
+                        CornerRadius="16">
+
+                        <ContentPresenter
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"/>
+
+                    </Border>
+
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+
+    </Style>
+
     <!-- Botón circular - / + para cantidades -->
     <Style x:Key="BotonRedondo" TargetType="Button">
         <Setter Property="Background" Value="{DynamicResource  AcentoBrush}" />
+        <Setter Property="FontFamily" Value="{DynamicResource FreshDisplay}" />
         <Setter Property="Foreground" Value="White" />
         <Setter Property="FontSize" Value="20" />
         <Setter Property="FontWeight" Value="Bold" />

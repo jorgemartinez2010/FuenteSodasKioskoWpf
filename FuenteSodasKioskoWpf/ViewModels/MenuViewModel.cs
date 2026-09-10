@@ -28,7 +28,7 @@ public partial class MenuViewModel : BaseViewModel
     private CancellationTokenSource? _ctsProductos;
     private CancellationTokenSource? _ctsImagenes;
 
-    public ImageBrush? Background => _background.GetBackgroundBrushWindows(nameof(MenuView));
+    //public ImageBrush? Background => _background.GetBackgroundBrushWindows(nameof(MenuView));
 
     [ObservableProperty] private Marca _marca = new();
     [ObservableProperty] private string _categoriaTransKey = string.Empty;
@@ -43,8 +43,8 @@ public partial class MenuViewModel : BaseViewModel
     public int TotalPiezas => _carrito.TotalPiezas;
     public string TotalCarritoTexto => _carrito.Total.ToString("C2");
     public bool HayItems => _carrito.TotalPiezas > 0;
-    public string PagarTexto => HayItems ? $"Pagar  •  {TotalCarritoTexto}" : "Pagar";
-    public string LogoPath
+    public string PagarTexto => HayItems ? $"{TotalCarritoTexto}" : "$0.00";
+    public string? LogoPath
     {
         get
         {
@@ -262,28 +262,30 @@ public partial class MenuViewModel : BaseViewModel
     }
 
     [RelayCommand]
-    private void Agregar(ProductoItemViewModel item)
+    private async Task AgregarAsync(ProductoItemViewModel item)
     {
         if (item is null) return;
 
-        _nav.NavegarNuevo<CustomizeViewModel>(vm =>
+        var resultado = await _nav.MostrarDialogoAsync<CustomizeView, CustomizeViewModel>(vm =>
         {
             vm.Trigger = CategoriaTransKey;
             vm.Producto = item.Producto;
-            vm.Imagen = item.Imagen;
             vm.Cantidad = item.Cantidad;
+            vm.Imagen = item.Imagen;
             vm.Origen = this;
         });
+
+        if(resultado != true)
+            return;
+
         item.Cantidad = 1;
     }
     [RelayCommand]
-    private void AgregarUnoDirecto(ProductoItemViewModel item)
+    private async Task AgregarUnoDirecto(ProductoItemViewModel item)
     {
         if (item is null) return;
 
-        item.Cantidad = 1;
-
-        _nav.NavegarNuevo<CustomizeViewModel>(vm =>
+        var resultado = await _nav.MostrarDialogoAsync<CustomizeView, CustomizeViewModel>(vm =>
         {
             vm.Trigger = CategoriaTransKey;
             vm.Producto = item.Producto;
@@ -291,6 +293,10 @@ public partial class MenuViewModel : BaseViewModel
             vm.Imagen = item.Imagen;
             vm.Origen = this;
         });
+
+        if (resultado != true)
+            return;
+
         item.Cantidad = 1;
     }
     [RelayCommand] private void Mas(ProductoItemViewModel item) { if (item is not null) item.Cantidad++; }

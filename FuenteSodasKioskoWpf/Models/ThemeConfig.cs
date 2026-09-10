@@ -13,5 +13,9 @@ namespace FuenteSodasKioskoWpf.Models
         public string NombreNegocio { get; set; }
         public string TemaNombre { get; set; }
         public string LogoPath { get; set; }
+        public string TituloBienvenida { get; set; }
+        public string SubtituloBienvenida { get; set; }
+        public string EsloganPie { get; set; }
+        public string NombreNegocioExtendido { get; set; }
     }
 }

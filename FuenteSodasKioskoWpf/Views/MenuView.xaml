@@ -4,15 +4,12 @@
              xmlns:vm="clr-namespace:FuenteSodasKioskoWpf.ViewModels"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:MahApps="http://metro.mahapps.com/winfx/xaml/controls"
+             xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              mc:Ignorable="d"
              d:DataContext="{d:DesignInstance Type=vm:MenuViewModel}">
 
-    <!--<Grid Margin="14,10">-->
     <Grid Background="{StaticResource FondoBrush}">
-        <!--<Grid.Background>
-            <Binding Path="Background" />
-        </Grid.Background>-->
 
         <Grid.RowDefinitions>
             <RowDefinition Height="100px" />
@@ -32,48 +29,38 @@
             <Button Grid.Column="0" Content="Regresar" Style="{StaticResource BotonContorno}"
                     Command="{Binding RegresarCommand}" />
 
-            <!--<TextBlock Grid.Column="1" Text="{Binding Marca.NombreNegocio}"
-                       HorizontalAlignment="Center" VerticalAlignment="Center"
-                       FontSize="24" FontWeight="Bold" Foreground="{StaticResource PrimarioBrush}" />-->
-            <Image Source="{Binding LogoPath}" Grid.Column="1" Stretch="Uniform" Height="80" Width="200" HorizontalAlignment="Center" VerticalAlignment="Center" />
+            <Image Source="{Binding LogoPath}" Grid.Column="1" Stretch="Uniform" Height="80" VerticalAlignment="Top" Width="200" HorizontalAlignment="Center"/>
             <Grid Grid.Column="2"
                   HorizontalAlignment="Right"
                   VerticalAlignment="Center">
 
-                <Button Content="🛒 Carrito"
-            Style="{StaticResource BotonAcento}"
-            Height="44"
+                <Button
+            Style="{StaticResource BotonPrimario}"
+            Height="55"
             FontSize="14"
-            Command="{Binding AbrirCarritoCommand}" />
-
-                <Border Background="{StaticResource RojoBrush}"
-            CornerRadius="12"
-            MinWidth="24"
-            Height="24"
-            Padding="5,0"
-            HorizontalAlignment="Right"
-            VerticalAlignment="Top"
-            Margin="8,-8,0,0"
-            Panel.ZIndex="10"
-            Visibility="{Binding HayItems, Converter={StaticResource BoolToVis}}">
-                    <TextBlock Text="{Binding TotalPiezas}"
-                   Foreground="White"
-                   FontSize="12"
-                   FontWeight="Bold"
-                   HorizontalAlignment="Center"
-                   VerticalAlignment="Center" />
-                </Border>
-
+            Command="{Binding AbrirCarritoCommand}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <iconPacks:PackIconMaterial Grid.Column="0" Width="25" Height="25"
+                            VerticalAlignment="Center"
+                            Kind="CartOutline" />
+                        <Label Content="{Binding TotalPiezas}" Margin="5 0" VerticalAlignment="Center" Grid.Column="1" FontSize="26" Foreground="White" />
+                        <Label Content="{Binding PagarTexto}" VerticalAlignment="Center" Grid.Column="2" FontFamily="{StaticResource FreshDisplayLight}" FontSize="24" Foreground="White" />
+                    </Grid>
+                </Button>
             </Grid>
         </Grid>
 
         <!-- Contenedor que ocupa el mismo espacio -->
-        <Grid Grid.Row="1">
+        <Grid Grid.Row="1" Margin="14,6,14,6">
 
             <!-- Categorías (siempre presente, se oculta con opacity o visibility) -->
             <ItemsControl ItemsSource="{Binding Categorias}" 
                   HorizontalAlignment="Center" 
-                  Margin="14,6,14,6"
                   Visibility="{Binding IsLoadingCategories, 
                                Converter={StaticResource InverseBoolToVisibility}}">
                 <ItemsControl.ItemsPanel>
@@ -84,8 +71,8 @@
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
                         <Button Content="{Binding BDescripcion}" 
-                        Style="{StaticResource BotonAcento}"
-                        Height="44" Margin="6,0"
+                        Style="{StaticResource BotonPrimario}"
+                        Height="50" FontSize="26" Margin="6,0"
                         Command="{Binding DataContext.SeleccionarCategoriaCommand, 
                                   RelativeSource={RelativeSource AncestorType=UserControl}}"
                         CommandParameter="{Binding}" />
@@ -100,139 +87,156 @@
                 IsActive="{Binding IsLoadingCategories}"
                 Visibility="{Binding IsLoadingCategories, 
                              Converter={StaticResource BoolToVisibilityConverter}}" />
+            
         </Grid>
         <!-- ===== CUERPO: subcategorías | productos ===== -->
         <Grid Grid.Row="2" Margin="0,6,14,6">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="132" />
-                <ColumnDefinition Width="*" />
-            </Grid.ColumnDefinitions>
+  
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+            <Border Grid.Row="0" Height="1" Background="{StaticResource BordeBrush}" Width="Auto" />
+            <Grid Grid.Row="1">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="180" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <!-- Subcategorías VERTICAL con imagen -->
+                <Border Grid.Column="0" Background="White" BorderBrush="{StaticResource BordeBrush}"
+                    BorderThickness="1" CornerRadius="12" Padding="6" Margin="0,0,10,0">
 
-            <!-- Subcategorías VERTICAL con imagen -->
-            <Border Grid.Column="0" Background="White" BorderBrush="{StaticResource BordeBrush}"
-        BorderThickness="1" CornerRadius="12" Padding="6" Margin="0,0,10,0">
+                    <!-- Grid para superponer spinner y lista -->
+                    <Grid>
 
-                <!-- Grid para superponer spinner y lista -->
-                <Grid>
-
-                    <!-- Lista de subcategorías -->
-                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" 
-                      PanningMode="VerticalOnly" PanningDeceleration="0.001" IsManipulationEnabled="True"
-                      Visibility="{Binding IsLoadingSubcategories, Converter={StaticResource InverseBoolToVisibility}}">
-                        <ItemsControl ItemsSource="{Binding Subcategorias}">
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate>
-                                    <Border Margin="0,0,0,8" CornerRadius="10" BorderThickness="2" Padding="6" Cursor="Hand">
-                                        <Border.Style>
-                                            <Style TargetType="Border">
-                                                <Setter Property="Background" Value="White" />
-                                                <Setter Property="BorderBrush" Value="{StaticResource BordeBrush}" />
-                                                <Style.Triggers>
-                                                    <DataTrigger Binding="{Binding Seleccionada}" Value="True">
-                                                        <Setter Property="Background" Value="{StaticResource PrimarioBrush}" />
-                                                        <Setter Property="BorderBrush" Value="{StaticResource PrimarioOscuroBrush}" />
-                                                    </DataTrigger>
-                                                </Style.Triggers>
-                                            </Style>
-                                        </Border.Style>
-                                        <Border.InputBindings>
-                                            <MouseBinding MouseAction="LeftClick"
-                                    Command="{Binding DataContext.SeleccionarSubcategoriaCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                    CommandParameter="{Binding}" />
-                                        </Border.InputBindings>
-                                        <StackPanel>
-                                            <Grid Height="56">
-                                                <Image Source="{Binding Imagen}" Stretch="UniformToFill" />
-                                            </Grid>
-                                            <TextBlock Text="{Binding Nombre}" FontSize="11" FontWeight="Bold"
-                                           TextAlignment="Center" TextWrapping="Wrap" Margin="0,4,0,0">
-                                                <TextBlock.Style>
-                                                    <Style TargetType="TextBlock">
-                                                        <Setter Property="Foreground" Value="{StaticResource TextoBrush}" />
-                                                        <Style.Triggers>
-                                                            <DataTrigger Binding="{Binding Seleccionada}" Value="True">
-                                                                <Setter Property="Foreground" Value="White" />
-                                                            </DataTrigger>
-                                                        </Style.Triggers>
-                                                    </Style>
-                                                </TextBlock.Style>
-                                            </TextBlock>
-                                        </StackPanel>
-                                    </Border>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                    </ScrollViewer>
-
-                    <!-- Spinner centrado encima -->
-                    <MahApps:ProgressRing
-            HorizontalAlignment="Center"
-            VerticalAlignment="Center"
-            Height="50" Width="50"
-            Foreground="{DynamicResource PrimarioOscuroBrush}"
-            IsActive="{Binding IsLoadingSubcategories}"
-            Visibility="{Binding IsLoadingSubcategories, Converter={StaticResource BoolToVisibilityConverter}}" />
-
-                </Grid>
-            </Border>
-            <!--Spinner productos-->
-            <MahApps:ProgressRing Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Center" Height="50" Width="50" Foreground="{DynamicResource PrimarioOscuroBrush}"
-                  IsActive="{Binding IsLoadingProducts}"
-                  Visibility="{Binding IsLoadingProducts, Converter={StaticResource BoolToVisibilityConverter}}" />
-            <!-- Grid de productos -->
-            <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" PanningMode="VerticalOnly">
-                <ItemsControl ItemsSource="{Binding Productos}" VerticalAlignment="Top">
-                    <ItemsControl.ItemsPanel>
-                        <ItemsPanelTemplate>
-                            <UniformGrid Columns="3" />
-                        </ItemsPanelTemplate>
-                    </ItemsControl.ItemsPanel>
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate>
-                            <Border Background="White" BorderBrush="{StaticResource PrimarioBrush}" BorderThickness="2"
-                    CornerRadius="14" Margin="5" Padding="8" MaxHeight="400">
-                                <StackPanel>
-                                    <Button Command="{Binding DataContext.AgregarUnoDirectoCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                        CommandParameter="{Binding}"
-                                        Cursor="Hand">
-                                        <Button.Template>
-                                            <ControlTemplate TargetType="Button">
-                                                <Border Background="Transparent">
-                                                    <ContentPresenter />
+                        <!-- Lista de subcategorías -->
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" 
+                    PanningMode="VerticalOnly" PanningDeceleration="0.001" IsManipulationEnabled="True"
+                    Visibility="{Binding IsLoadingSubcategories, Converter={StaticResource InverseBoolToVisibility}}">
+                            <ItemsControl ItemsSource="{Binding Subcategorias}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Margin="0,0,0,8" CornerRadius="14" Padding="10,12" Cursor="Hand">
+                                            <Border.Style>
+                                                <Style TargetType="Border">
+                                                    <Setter Property="Background" Value="Transparent" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding Seleccionada}" Value="True">
+                                                            <Setter Property="Background" Value="{StaticResource PrimarioOscuroBrush}" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Border.Style>
+                                            <Border.InputBindings>
+                                                <MouseBinding MouseAction="LeftClick"
+                                                                Command="{Binding DataContext.SeleccionarSubcategoriaCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                                CommandParameter="{Binding}" />
+                                            </Border.InputBindings>
+                                            <StackPanel HorizontalAlignment="Stretch">
+                                                <Border CornerRadius="12" 
+                                                        HorizontalAlignment="Stretch" 
+                                                        Height="80">
+                                                    <Border.Background>
+                                                        <ImageBrush ImageSource="{Binding Imagen}" Stretch="UniformToFill"/>
+                                                    </Border.Background>
                                                 </Border>
-                                            </ControlTemplate>
-                                        </Button.Template>
-                                        <StackPanel>
-                                            <Grid Height="84">
-                                                <!--<Border Background="#E3E8E3" CornerRadius="8" />-->
-                                                <Image Source="{Binding Imagen}" Stretch="Uniform" />
-                                            </Grid>
-                                            <TextBlock Text="{Binding Nombre}" FontSize="13" TextAlignment="Center"
-                                       TextWrapping="Wrap" Height="34" Margin="0,6,0,0" />
-                                            <TextBlock Text="{Binding PrecioTexto}" FontSize="15" FontWeight="Bold"
-                                       TextAlignment="Center" Foreground="{StaticResource TextoBrush}" Margin="0,2,0,0" />
-                                        </StackPanel>
-                                    </Button>
+                                                <TextBlock Text="{Binding Nombre}" 
+                                                           FontSize="18" 
+                                                           FontWeight="Bold" 
+                                                           TextAlignment="Center" 
+                                                           TextWrapping="Wrap" 
+                                                           FontFamily="{StaticResource FreshDisplay}" 
+                                                           Margin="0,6,0,0">
+                                                    <TextBlock.Style>
+                                                        <Style TargetType="TextBlock">
+                                                            <Setter Property="Foreground" Value="{StaticResource TextoBrush}" />
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding Seleccionada}" Value="True">
+                                                                    <Setter Property="Foreground" Value="White" />
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </TextBlock.Style>
+                                                </TextBlock>
+                                            </StackPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
 
-                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,6,0,0">
-                                        <Button Content="–" Style="{StaticResource BotonRedondo}"
-                                Command="{Binding DataContext.MenosCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                CommandParameter="{Binding}" />
-                                        <TextBlock Text="{Binding Cantidad}" FontSize="17" FontWeight="Bold" Width="30"
-                                   TextAlignment="Center" VerticalAlignment="Center" Margin="8,0" />
-                                        <Button Content="+" Style="{StaticResource BotonRedondo}"
-                                Command="{Binding DataContext.MasCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                CommandParameter="{Binding}" />
-                                    </StackPanel>
-                                    <Button Content="Agregar" Style="{StaticResource BotonContorno}" Margin="0,8,0,0"
-                            Command="{Binding DataContext.AgregarCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                            CommandParameter="{Binding}" />
-                                </StackPanel>
-                            </Border>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
-            </ScrollViewer>
+                        <!-- Spinner centrado encima -->
+                        <MahApps:ProgressRing
+                      HorizontalAlignment="Center"
+                      VerticalAlignment="Center"
+                      Height="50" Width="50"
+                      Foreground="{DynamicResource PrimarioOscuroBrush}"
+                      IsActive="{Binding IsLoadingSubcategories}"
+                      Visibility="{Binding IsLoadingSubcategories, Converter={StaticResource BoolToVisibilityConverter}}" />
+
+                    </Grid>
+                </Border>
+                
+                
+                <!--Spinner productos-->
+                <MahApps:ProgressRing Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Center" Height="50" Width="50" Foreground="{DynamicResource PrimarioOscuroBrush}"
+                IsActive="{Binding IsLoadingProducts}"
+                Visibility="{Binding IsLoadingProducts, Converter={StaticResource BoolToVisibilityConverter}}" />
+                <!-- Grid de productos -->
+                <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" PanningMode="VerticalOnly">
+                    <ItemsControl ItemsSource="{Binding Productos}" VerticalAlignment="Top">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <UniformGrid Columns="3" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Background="Transparent" BorderThickness="2" Margin="0" Padding="8" Height="320">
+                                    <DockPanel LastChildFill="True">
+                                        <Button DockPanel.Dock="Top" VerticalAlignment="Top"
+                Command="{Binding DataContext.AgregarUnoDirectoCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                CommandParameter="{Binding}"
+                Cursor="Hand">
+                                            <Button.Template>
+                                                <ControlTemplate TargetType="Button">
+                                                    <Border Background="Transparent">
+                                                        <ContentPresenter />
+                                                    </Border>
+                                                </ControlTemplate>
+                                            </Button.Template>
+
+                                            <StackPanel VerticalAlignment="Top">
+                                                <Border CornerRadius="16" Width="180" Height="120" HorizontalAlignment="Left">
+                                                    <Border.Background>
+                                                        <ImageBrush ImageSource="{Binding Imagen}" Stretch="UniformToFill"/>
+                                                    </Border.Background>
+                                                </Border>
+
+                                                <TextBlock Text="{Binding PrecioTexto}" FontSize="36" FontFamily="{StaticResource FreshDisplay}"
+                           TextAlignment="Left" Margin="0,4" FontWeight="Bold"
+                           Foreground="{StaticResource PrimarioBrush}" />
+
+                                                <TextBlock Text="{Binding Nombre}" FontSize="26" TextAlignment="Left"
+                           FontFamily="{StaticResource FreshDisplay}" Foreground="#102015" FontWeight="Bold"
+                           TextWrapping="Wrap" Margin="0,2,0,0" />
+
+                                                <!-- Descripción real del producto, recortada a UNA línea como en el mockup -->
+                                                <TextBlock Text="Descripcion de producto: Lorem ipsum dolor sit amet, consectetur adipiscing elit. Fusce iaculis justo sit amet quam ornare egestas quis nec enim. In accumsan, mauris sed blandit iaculis, magna sem ultricies lorem, id ullamcorper odio urna vitae nunc."
+                                                   FontSize="20" FontFamily="{StaticResource FreshDisplayLight}"
+                                                   Foreground="#8A8A8A"
+                                                   TextWrapping="Wrap" TextTrimming="CharacterEllipsis"
+                                                   MaxWidth="180" MaxHeight="50" HorizontalAlignment="Left"
+                                                   Margin="0,4,0,0" />
+                                            </StackPanel>
+                                        </Button>
+                                    </DockPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </Grid>
         </Grid>
 
         <!-- ===== PIE: Tarjeta Beneficios | Pagar ===== -->
@@ -240,14 +244,34 @@
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <Border Grid.Row="0" Grid.ColumnSpan="2" Height="1" Background="{StaticResource BordeBrush}" Width="Auto" />
 
-            <Button Grid.Column="0" Content="TARJETA BENEFICIOS" Style="{StaticResource BotonAcento}"
-                    Height="48" FontSize="13" Command="{Binding TarjBeneficiosCommand}" />
+            
+            <Button Grid.Row="1" Grid.Column="0" BorderBrush="{StaticResource AcentoBrush}" FontFamily="{StaticResource FreshDisplay}" BorderThickness="2" Margin="10" Width="150" Command="{Binding TarjBeneficiosCommand}" >
+                <TextBlock Text="TARJETA BENEFICIOS" TextWrapping="Wrap" FontSize="20" Foreground="{StaticResource PrimarioOscuroBrush}"/>
+            </Button>
 
-            <Button Grid.Column="2" Content="{Binding PagarTexto}" Style="{StaticResource BotonPrimario}"
-                    IsEnabled="{Binding HayItems}" Command="{Binding PagarCommand}" />
+            <Button Grid.Row="1" Margin="10" Height="Auto" Grid.Column="1" Style="{StaticResource BotonPrimario}"
+                    IsEnabled="{Binding HayItems}" Command="{Binding PagarCommand}" FontSize="34">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Label Foreground="White" Content="Pagar" VerticalAlignment="Center" Grid.Column="0" />
+                    <Border Grid.Column="1" Background="#33FFFFFF" CornerRadius="8" 
+                        HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                        Margin="4">
+                        <Label Foreground="White" Content="{Binding PagarTexto}" 
+                            HorizontalContentAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                </Grid>
+            </Button>
         </Grid>
     </Grid>
 </UserControl>

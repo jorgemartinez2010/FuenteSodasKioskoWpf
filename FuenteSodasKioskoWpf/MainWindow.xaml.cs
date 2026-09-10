@@ -41,4 +41,14 @@ public partial class MainWindow : Window
     //    if (KioskConfig.BloquearSalida && !KioskConfig.SalidaAutorizada)
     //        e.Cancel = true;
     //}
+    public void MostrarOverlay()
+    {
+        ModalOverlay.Visibility = Visibility.Visible;
+    }
+
+    public void OcultarOverlay()
+    {
+        ModalOverlay.Visibility = Visibility.Collapsed;
+    }
+
 }

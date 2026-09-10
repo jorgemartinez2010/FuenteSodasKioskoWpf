@@ -15,6 +15,9 @@ public class CartService
     public event Action? BeneficiosValidadosCambiado;
     public event Action? CarritoCambiado;
     public event Action? TotalPosActualizado;
+    /// <summary>
+    /// Total de piezas en el carrito, sumando la cantidad de cada línea. Se calcula dinámicamente a partir de las líneas actuales.
+    /// </summary>
     public int TotalPiezas => Lineas.Sum(l => l.Cantidad);
     private decimal _total;
     public decimal Total

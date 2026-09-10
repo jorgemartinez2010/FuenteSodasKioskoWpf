@@ -31,7 +31,8 @@ public class ImageService
         _carpeta = Path.Combine(AppContext.BaseDirectory, "imagenes_productos");
         Directory.CreateDirectory(_carpeta);
 
-        int minutos = config?.GetValue<int>("ImagenesConfig:ExpiracionMinutos") ?? 100;
+        //int minutos = config?.GetValue<int>("ImagenesConfig:ExpiracionMinutos") ?? 100;
+        int minutos = 480; // 8 horas   
         _expiracion = TimeSpan.FromMinutes(minutos);
 
         System.Diagnostics.Debug.WriteLine($"[ImageService] Carpeta: {_carpeta}");

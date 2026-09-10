@@ -62,12 +62,17 @@ public class Marca
     [JsonPropertyName("nombreNegocio")] public string NombreNegocio { get; set; } = string.Empty;
     [JsonPropertyName("tituloBienvenida")] public string TituloBienvenida { get; set; } = "¡Bienvenido!";
     [JsonPropertyName("subtituloBienvenida")] public string SubtituloBienvenida { get; set; } = string.Empty;
-    [JsonPropertyName("sloganPie")] public string SloganPie { get; set; } = string.Empty;
+    [JsonPropertyName("esloganPie")] public string EsloganPie { get; set; } = string.Empty;
     [JsonPropertyName("colorPrimario")] public string ColorPrimario { get; set; } = "#2E7D32";
     [JsonPropertyName("colorPrimarioOscuro")] public string ColorPrimarioOscuro { get; set; } = "#1B5E20";
+    [JsonPropertyName("colorMedio")] public string ColorMedio { get; set; } = "#1B5E20";
+    [JsonPropertyName("colorLight")] public string ColorLight { get; set; } = "#1B5E20";
+    [JsonPropertyName("colorBotonRegresar")] public string ColorBotonRegresar { get; set; } = "#1B5E20";
     [JsonPropertyName("colorAcento")] public string ColorAcento { get; set; } = "#7CB342";
     [JsonPropertyName("colorFondo")] public string ColorFondo { get; set; } = "#F4F6F4";
     [JsonPropertyName("colorTextoSobrePrimario")] public string ColorTextoSobrePrimario { get; set; } = "#FFFFFF";
     [JsonPropertyName("segundosInactividadReinicio")] public int SegundosInactividadReinicio { get; set; }
     [JsonPropertyName("logo")] public string Logo { get; set; }
+    [JsonPropertyName("nombreNegocioExtendido")] public string NombreNegocioExtendido { get; set; }
+    [JsonPropertyName("terminalPago")] public string TerminalPago { get; set; }
 }

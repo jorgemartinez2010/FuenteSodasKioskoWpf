@@ -12,6 +12,7 @@ namespace FuenteSodasKioskoWpf.Enums
         ProcesandoTarjeta,
         ProcesandoEfectivo,
         Exitoso,
+        Confirmacion,
         Error
     }
 }

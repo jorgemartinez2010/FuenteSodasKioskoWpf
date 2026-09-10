@@ -10,6 +10,7 @@ public partial class BaseViewModel : ObservableObject
 
     /// <summary>ViewModel al que se regresa (para botones "Regresar"/"Cerrar").</summary>
     public BaseViewModel? Origen { get; set; }
+    public Action<bool?> SolicitarCierre { get; internal set; }
 
     /// <summary>Carga de datos al navegar a este ViewModel. Se sobre-escribe.</summary>
     public virtual Task LoadAsync() => Task.CompletedTask;
