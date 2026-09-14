@@ -5,6 +5,7 @@ using FuenteSodasKioskoWpf.Interfaces.Images;
 using FuenteSodasKioskoWpf.Models;
 using FuenteSodasKioskoWpf.Services;
 using FuenteSodasKioskoWpf.Views;
+using Microsoft.Extensions.Options;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.IO;
@@ -17,14 +18,14 @@ namespace FuenteSodasKioskoWpf.ViewModels;
 public partial class MenuViewModel : BaseViewModel
 {
     private readonly IMenuRepository _repo;
-    private readonly ImageService _imageService;
     private readonly IImageResolverService _imageResolverService;
     private readonly CartService _carrito;
     private readonly NavigationService _nav;
-    private readonly BackgroundService _background;
     private readonly IXMLService _xmlService;
     private readonly CallbackViewModel _callbackViewModel;
     private readonly IThemeProvider _marcaProvider;
+    private readonly IDialogService _dialogService;
+    private readonly PosSettings _posSettings;
     private CancellationTokenSource? _ctsProductos;
     private CancellationTokenSource? _ctsImagenes;
 
@@ -59,15 +60,15 @@ public partial class MenuViewModel : BaseViewModel
     } 
     private bool CanOpenCardBeneficios() => HayItems;
 
-    public MenuViewModel(IMenuRepository repo, IThemeProvider marcaProvider, IImageResolverService imageResolverService, ImageService imageService, CartService carrito, NavigationService nav, BackgroundService background, IXMLService xmlService, CallbackViewModel callbackViewModel)
+    public MenuViewModel(IMenuRepository repo, IThemeProvider marcaProvider, IImageResolverService imageResolverService, ImageService imageService, CartService carrito, NavigationService nav, BackgroundService background, IXMLService xmlService, CallbackViewModel callbackViewModel, IDialogService dialogService, IOptions<PosSettings> posSettings)
     {
         _marcaProvider = marcaProvider;
         _repo = repo;
         _imageResolverService = imageResolverService;
-        _imageService = imageService;
         _carrito = carrito;
+        _posSettings = posSettings.Value;
+        _dialogService = dialogService;
         _nav = nav;
-        _background = background;
         _carrito.CarritoCambiado += OnCarritoCambiado;
         _carrito.TotalPosActualizado += OnTotalActualizado;
         _xmlService = xmlService;
@@ -99,10 +100,14 @@ public partial class MenuViewModel : BaseViewModel
 
         AppLog.Registrar("Tiempo de consulta de categorías en la base de datos", $"Tiempo de carga: {elapsedMs} ms");
 
+        var opciones = _posSettings.CategoriasParaMostrar.Split(',');
         if (result.IsSuccess)
         {
-            foreach (var c in result.Data)
-                Categorias.Add(c);
+            foreach (var CategoriasSeleccionadas in result.Data)
+            {
+                if (opciones.Contains(CategoriasSeleccionadas.BTransKey))
+                    Categorias.Add(CategoriasSeleccionadas);
+            }
         }
         IsLoadingCategories = false;
         await CargarCategoriaAsync(CategoriaTransKey);
@@ -125,7 +130,7 @@ public partial class MenuViewModel : BaseViewModel
         if (!result.IsSuccess) return;
 
         foreach (var s in result.Data)
-            Subcategorias.Add(new SubcategoriaItemViewModel(s, _imageService, _imageResolverService));
+            Subcategorias.Add(new SubcategoriaItemViewModel(s, _imageResolverService));
         IsLoadingSubcategories = false;
         Productos.Clear();
         if (Subcategorias.Count > 0)
@@ -342,6 +347,15 @@ public partial class MenuViewModel : BaseViewModel
             // Errores de red/TCP/parseo — considera loggear y mostrar mensaje al usuario
             AppLog.Registrar("MenuViewModel", ex);
             AppLog.MostrarEnPantalla(ex);
+        }
+    }
+    [RelayCommand]
+    private async Task GrabAndGoAsync()
+    {
+        var producto = await _dialogService.MostrarEscaneoManualAsync();
+        if (producto != null)
+        {
+            Debug.WriteLine(producto.Upc);
         }
     }
 }

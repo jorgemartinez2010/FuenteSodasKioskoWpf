@@ -66,8 +66,8 @@ public partial class App : Application
             args.Handled = true; // evita el cierre abrupto
         };
 
-        _focusGuard = new FocusGuardService();
-        _focusGuard.Iniciar();
+        //_focusGuard = new FocusGuardService();
+        //_focusGuard.Iniciar();
 
         // Inyección de dependencias.
         var sc = new ServiceCollection();
@@ -134,7 +134,10 @@ public partial class App : Application
         s.AddSingleton<ITouchKeyboardService, TouchKeyboardService>();
         s.Configure<ThemeConfig>(config.GetSection("Marca"));
         s.AddSingleton<IThemeProvider, MarcaProvider>();
-
+        s.AddSingleton<IBarcodeScannerService, KeyboardWedgeBarcodeService>();
+        s.AddSingleton<IDialogService, DialogService>();
+        s.AddSingleton<IBuscadorProductoPorCodigo, ProductoBuscadorMock>();
+        s.AddSingleton<ICategoriasService, CategoriasService>();
         // ---- Ventana y ViewModels ----
         s.AddSingleton<MainViewModel>();
         s.AddSingleton<MainWindow>();

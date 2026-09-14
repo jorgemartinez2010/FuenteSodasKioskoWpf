@@ -10,7 +10,6 @@ namespace FuenteSodasKioskoWpf.ViewModels;
 /// <summary>Subcategoría para la barra vertical izquierda (imagen + estado seleccionado).</summary>
 public partial class SubcategoriaItemViewModel : ObservableObject
 {
-    private readonly ImageService _imagenes;
     private readonly IImageResolverService _imagenesResolver;
     public POSCodeMenuButton Subcategoria { get; }
 
@@ -23,10 +22,9 @@ public partial class SubcategoriaItemViewModel : ObservableObject
     // Se asignan desde el ViewModel padre después de cargar los productos
     public IEnumerable<string> UpcsProductos { get; set; } = Enumerable.Empty<string>();
 
-    public SubcategoriaItemViewModel(POSCodeMenuButton subcategoria, ImageService imagenes, IImageResolverService imagenesResolver)
+    public SubcategoriaItemViewModel(POSCodeMenuButton subcategoria, IImageResolverService imagenesResolver)
     {
         Subcategoria = subcategoria;
-        _imagenes = imagenes;
         _imagenesResolver = imagenesResolver;
 
         _ = InicializarImagenAsync();

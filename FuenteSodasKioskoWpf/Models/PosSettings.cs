@@ -11,6 +11,7 @@ namespace FuenteSodasKioskoWpf.Models
         public int TimeoutPagoTarjetaSegundos { get; set; }
         public int TiempoEsperaInicioSesionSegundos { get; set; }
         public string IpSitCasaLey { get; set; }
+        public string CategoriasParaMostrar { get; set; }
     }
 
 }

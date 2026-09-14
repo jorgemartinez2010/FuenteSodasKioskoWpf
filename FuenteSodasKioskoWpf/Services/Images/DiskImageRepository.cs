@@ -25,7 +25,7 @@ namespace FuenteSodasKioskoWpf.Services.Images
         {
             _carpeta = options.Value.Carpeta;
             Directory.CreateDirectory(_carpeta);
-            _posSettings = options.Value.PosSettings;
+            _posSettings = options.Value.PosSettings; // ?? throw new ArgumentNullException(nameof(options.Value.PosSettings), "PosSettings no puede ser nulo.");
             // Handler propio — garantiza AllowAutoRedirect = false sin depender de DI
             _httpClient = new HttpClient(new HttpClientHandler
             {

@@ -1,23 +1,33 @@
-using System.ComponentModel;
-using System.Windows;
+using FuenteSodasKioskoWpf.Interfaces;
 using FuenteSodasKioskoWpf.Services;
 using FuenteSodasKioskoWpf.ViewModels;
+using System.ComponentModel;
+using System.Windows;
+using System.Windows.Input;
 
 namespace FuenteSodasKioskoWpf;
 
 public partial class MainWindow : Window
 {
     private readonly MainViewModel _vm;
+    private readonly IBarcodeScannerService _barcodeService;
 
-    public MainWindow(MainViewModel vm)
+    public MainWindow(MainViewModel vm, IBarcodeScannerService barcodeService)
     {
         InitializeComponent();
         DataContext = _vm = vm;
 
-        AplicarModoKiosko();
+        //AplicarModoKiosko();
 
         Loaded += (s, e) => _vm.Start();
-        //Closing += OnClosing;
+
+        _barcodeService = barcodeService;
+
+        PreviewTextInput += (s, e) => _barcodeService.HandleTextInput(e.Text);
+        PreviewKeyDown += (s, e) =>
+        {
+            if (e.Key == Key.Enter) _barcodeService.HandleEnter();
+        };
     }
 
     private void AplicarModoKiosko()

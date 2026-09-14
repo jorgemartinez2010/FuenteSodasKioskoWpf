@@ -6,6 +6,7 @@ using FuenteSodasKioskoWpf.Models;
 using FuenteSodasKioskoWpf.Services;
 using FuenteSodasKioskoWpf.Views;
 using Microsoft.Extensions.Options;
+using System;
 using System.Collections.ObjectModel;
 using System.Configuration;
 using System.Diagnostics;
@@ -14,6 +15,7 @@ using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using System.Linq;
 
 namespace FuenteSodasKioskoWpf.ViewModels;
 
@@ -22,7 +24,6 @@ public partial class WelcomeViewModel : BaseViewModel
     private readonly IMenuRepository _repo;
     private readonly CartService _carrito;
     private readonly NavigationService _nav;
-    private readonly BackgroundService _background;
     private readonly KioskService _kioskService;
     private readonly IXMLService _xmlService;
     private readonly IThemeProvider _marcaProvider;
@@ -55,14 +56,13 @@ public partial class WelcomeViewModel : BaseViewModel
     [ObservableProperty] private bool _availableCategory = false;
     [ObservableProperty] private string _btnStart = "INICIAR";
     [ObservableProperty] private bool _btnStartAppEnabled = true;
-    public WelcomeViewModel(IOptions<PosSettings> options, IThemeProvider marcaProvider, IMenuRepository repo, CartService carrito, NavigationService nav, BackgroundService background, KioskService kioskService, IXMLService xmlService)
+    public WelcomeViewModel(IOptions<PosSettings> options, IThemeProvider marcaProvider, IMenuRepository repo, CartService carrito, NavigationService nav, KioskService kioskService, IXMLService xmlService)
     {
         _posSettings = options.Value;
         _marcaProvider = marcaProvider;
         _repo = repo;
         _carrito = carrito;
         _nav = nav;
-        _background = background;
         _kioskService = kioskService;
         _xmlService = xmlService;
     }
@@ -88,10 +88,14 @@ public partial class WelcomeViewModel : BaseViewModel
 
         Categorias.Clear();
         var result = await _repo.GetCategoriesAndSubCategories(2, "");
+        var opciones = _posSettings.CategoriasParaMostrar.Split(',');
         if (result.IsSuccess)
         {
-            foreach (var c in result.Data)
-                Categorias.Add(c);
+            foreach (var CategoriasSeleccionadas in result.Data)
+            {
+                if (opciones.Contains(CategoriasSeleccionadas.BTransKey))
+                    Categorias.Add(CategoriasSeleccionadas);
+            }
         }
         IsLoading = false;
 
