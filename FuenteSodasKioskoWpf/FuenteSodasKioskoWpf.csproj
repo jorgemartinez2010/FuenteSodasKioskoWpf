@@ -12,12 +12,20 @@
 	</PropertyGroup>
 
 	<ItemGroup>
+	  <None Remove="Assets\Fonts\FreshDisplay-Bold.ttf" />
+	  <None Remove="Assets\Fonts\FreshDisplay-Light.ttf" />
+	  <None Remove="Assets\Fonts\FreshDisplay-Regular.ttf" />
+	  <None Remove="Resources\Fresh Market - Sonic Logo.wav" />
 	  <None Remove="Resources\Images\CASALEYsinfondo.png" />
+	  <None Remove="Resources\Images\FM_Logo_Principal_Blanco.png" />
 	  <None Remove="Resources\Images\FreshLogo.png" />
 	</ItemGroup>
 
 	<ItemGroup>
 	  <Content Include="Resources\Images\CASALEYsinfondo.png">
+	    <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+	  </Content>
+	  <Content Include="Resources\Images\FM_Logo_Principal_Blanco.png">
 	    <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
 	  </Content>
 	  <Content Include="Resources\Images\FreshLogo.png">
@@ -28,6 +36,7 @@
 	<ItemGroup>
 		<PackageReference Include="CommunityToolkit.Mvvm" Version="8.2.2" />
 		<PackageReference Include="MahApps.Metro" Version="2.4.11" />
+		<PackageReference Include="MahApps.Metro.IconPacks" Version="6.2.1" />
 		<PackageReference Include="Microsoft.Extensions.Configuration.Binder" Version="8.0.2" />
 		<PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="8.0.0" />
 		<PackageReference Include="Microsoft.Extensions.Configuration" Version="8.0.0" />
@@ -47,7 +56,24 @@
 		</None>
 	</ItemGroup>
 	<ItemGroup>
-	  <Folder Include="Assets\Fonts\" />
+	  <Resource Include="Assets\Fonts\FreshDisplay-Bold.ttf">
+	    <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+	  </Resource>
+	  <Resource Include="Assets\Fonts\FreshDisplay-Light.ttf">
+	    <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+	  </Resource>
+	  <Resource Include="Assets\Fonts\FreshDisplay-Regular.ttf">
+	    <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+	  </Resource>
+	  <Resource Include="Resources\Fresh Market - Sonic Logo.wav">
+	    <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+	  </Resource>
+	  <Content Include="Resources\Images\FM_terminal_pago.png">
+	    <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+	  </Content>
+	  <Content Include="Resources\Images\CL_terminal_pago.png">
+	    <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+	  </Content>
 	</ItemGroup>
 
 </Project>

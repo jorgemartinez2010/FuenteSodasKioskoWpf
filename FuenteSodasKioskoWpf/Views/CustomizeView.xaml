@@ -1,126 +1,259 @@
-<UserControl x:Class="FuenteSodasKioskoWpf.Views.CustomizeView"
+<Window x:Class="FuenteSodasKioskoWpf.Views.CustomizeView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="clr-namespace:FuenteSodasKioskoWpf.ViewModels"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-             xmlns:mah="http://metro.mahapps.com/winfx/xaml/controls"
+             xmlns:mah="clr-namespace:MahApps.Metro.Controls;assembly=MahApps.Metro"
+             xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
+             xmlns:local="clr-namespace:FuenteSodasKioskoWpf.Services"
              mc:Ignorable="d"
-             d:DataContext="{d:DesignInstance Type=vm:CustomizeViewModel}">
+             Topmost="True"
+             ShowInTaskbar="False"
+             AllowsTransparency="True"
+             WindowStyle="None"
+             WindowState="Maximized"
+             Background="#AA000000">
 
-    <Grid Margin="16,12">
-        <Grid.Background>
-            <Binding Path="Background" />
-        </Grid.Background>
-        
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="*" />
-            <RowDefinition Height="Auto" />
-        </Grid.RowDefinitions>
+    <Border Width="950" Height="1550" Background="{StaticResource FondoBrush}" CornerRadius="20" BorderThickness="2">
+        <Grid Margin="16,12">
+            <Grid.Background>
+                <Binding Path="Background" />
+            </Grid.Background>
 
-        <!-- Encabezado -->
-        <Grid Grid.Row="0">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="Auto" />
-                <ColumnDefinition Width="*" />
-            </Grid.ColumnDefinitions>
-            <Button Grid.Column="0" Content="Regresar" Style="{StaticResource BotonContorno}"
-                    Command="{Binding RegresarCommand}" />
-            <TextBlock Grid.Column="1" Text="" HorizontalAlignment="Center" VerticalAlignment="Center"
-                       FontSize="22" FontWeight="Bold" Foreground="{StaticResource PrimarioBrush}" />
-        </Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
 
-        <!-- Contenido -->
-        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="0,10">
-            <StackPanel>
-                <Grid Height="200">
-                    <!--<Border Background="#E3E8E3" CornerRadius="12" />-->
-                    <!--<TextBlock Text="Sin imagen" FontSize="14" Foreground="#6E7D6E"
-                               HorizontalAlignment="Center" VerticalAlignment="Center" />-->
-                    <Image Source="{Binding Imagen}" Stretch="Uniform" />
-                </Grid>
+            <!-- Encabezado -->
+            <Grid Grid.Row="0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
 
-                <Grid Margin="0,12,0,0">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-                    <TextBlock Grid.Column="0" Text="{Binding NombreProducto}" VerticalAlignment="Center"
-                               FontSize="22" FontWeight="Bold" TextWrapping="Wrap" />
-                    <Border Grid.Column="1" Background="{StaticResource AcentoBrush}" CornerRadius="20" Padding="16,6">
-                        <TextBlock Text="{Binding PrecioTexto}" Foreground="White" FontWeight="Bold" FontSize="18" />
+                <TextBlock Grid.Column="0" Text="{Binding NombreProducto}"
+                           VerticalAlignment="Center" FontSize="28" FontWeight="Bold"
+                           FontFamily="{StaticResource FreshDisplay}"
+                           TextWrapping="Wrap" Foreground="#102015" />
+
+                <Button Grid.Column="1" Width="44" Height="44"
+                        Command="{Binding RegresarCommand}"
+                        Click="Regresar_Click"
+                        Cursor="Hand">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border Background="#D9D9D9" CornerRadius="22">
+                                <iconPacks:PackIconBootstrapIcons Kind="X" 
+                                                                  Foreground="{StaticResource PrimarioBrush}"
+                                                                  VerticalAlignment="Center"
+                                                                  HorizontalAlignment="Center"
+                                                                  Height="24" Width="24" />
+                            </Border>
+                        </ControlTemplate>
+                    </Button.Template>
+                </Button>
+            </Grid>
+
+            <!-- Contenido -->
+            <ScrollViewer Grid.Row="1" Style="{DynamicResource MahApps.Styles.ScrollViewer}" local:DragScrollBehavior.IsDragScrollEnabled="True" VerticalScrollBarVisibility="Auto" Margin="0,10">
+                <StackPanel>
+                    <Border Height="260" CornerRadius="16" Background="{StaticResource ColorLight}" Margin="0,0,0,0">
+                        <Image Source="{Binding Imagen}" Stretch="Uniform" Margin="20" />
                     </Border>
-                </Grid>
 
-                <Border Height="1" Background="{StaticResource BordeBrush}" Margin="0,12" />
+                    <Grid Margin="0,16,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
 
-                <!-- Grupos de personalización -->
-                <ItemsControl ItemsSource="{Binding Grupos}">
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate>
-                            <StackPanel Margin="0,0,0,16">
-                                <TextBlock Text="{Binding Titulo}" FontSize="18" FontWeight="Bold"
-                                           Foreground="{StaticResource PrimarioOscuroBrush}" />
-                                <TextBlock Text="{Binding Ayuda}" FontSize="12" Foreground="{StaticResource Texto2Brush}"
-                                           Margin="0,2,0,8" />
+                        <TextBlock Grid.Column="0" Text="{Binding PrecioTexto}"
+                           FontSize="40" FontWeight="Bold"
+                           FontFamily="{StaticResource FreshDisplay}"
+                           Foreground="{StaticResource PrimarioOscuroBrush}"
+                           VerticalAlignment="Center" />
 
-                                <ItemsControl ItemsSource="{Binding Opciones}">
-                                    <ItemsControl.ItemTemplate>
-                                        <DataTemplate>
-                                            <Border Background="White" BorderBrush="{StaticResource BordeBrush}"
+                        <!--<Border Grid.Column="1" Background="{StaticResource PrimarioBrush}" CornerRadius="20"
+            Padding="14,6" Margin="12,0,0,0" VerticalAlignment="Center">
+                            <TextBlock Text="PERSONALIZABLE" Foreground="White"
+                   FontWeight="Bold" FontSize="20" />
+                        </Border>-->
+                    </Grid>
+
+                    <TextBlock FontFamily="{StaticResource FreshDisplayLight}" 
+                               Text="Descripcion del producto: Lorem ipsum dolor sit amet, consectetur adipiscing elit. Fusce iaculis justo sit amet quam ornare egestas quis nec enim. In accumsan, mauris sed blandit iaculis, magna sem ultricies lorem, id ullamcorper odio urna vitae nunc." 
+                               FontSize="20" Foreground="#8A8A8A"
+           TextWrapping="Wrap" Margin="0,10,0,10" />
+
+                    <Grid Margin="0,20,0,4" Visibility="{Binding ContainsIngredients, Converter={StaticResource BooleanToVisibilityConverter}}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="Personaliza tu producto" FontSize="20" FontFamily="{StaticResource FreshDisplay}" FontWeight="Bold" />
+                        <TextBlock Grid.Column="1" Text="Elige a tu gusto" FontFamily="{StaticResource FreshDisplayLight}" FontSize="16" Foreground="#8A8A8A" VerticalAlignment="Center" />
+                    </Grid>
+                    
+                    <!-- Grupos de personalización -->
+                    <ItemsControl ItemsSource="{Binding Grupos}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Margin="0,12,0,4">
+                                    <TextBlock Text="{Binding Titulo}" FontSize="30" FontWeight="Bold"
+                                       Foreground="{StaticResource PrimarioOscuroBrush}"
+                                       Margin="0,0,0,8" FontFamily="{StaticResource FreshDisplay}">
+                                    </TextBlock>
+
+                                    <ItemsControl ItemsSource="{Binding Opciones}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Border Background="White" BorderBrush="{StaticResource BordeBrush}"
                                                     BorderThickness="1" CornerRadius="10" Padding="10,6" Margin="0,0,0,6">
-                                                <Grid>
-                                                    <Grid.ColumnDefinitions>
-                                                        <ColumnDefinition Width="Auto" />
-                                                        <ColumnDefinition Width="*" />
-                                                        <ColumnDefinition Width="Auto" />
-                                                        <ColumnDefinition Width="Auto" />
-                                                    </Grid.ColumnDefinitions>
-                                                    <CheckBox Grid.Column="0" Style="{x:Null}" IsChecked="{Binding Seleccionada}"
-                                                              VerticalAlignment="Center" />
-                                                    <TextBlock Grid.Column="1" Text="{Binding Texto}" VerticalAlignment="Center"
-                                                               FontSize="15" Margin="8,0,0,0" />
-                                                    <TextBlock Grid.Column="2" Text="{Binding PrecioExtraTexto}"
+                                                    <Grid>
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="Auto" />
+                                                            <ColumnDefinition Width="*" />
+                                                            <ColumnDefinition Width="Auto" />
+                                                            <ColumnDefinition Width="Auto" />
+                                                            <ColumnDefinition Width="Auto" />
+                                                        </Grid.ColumnDefinitions>
+                                                        <iconPacks:PackIconMaterial Grid.Column="0" Margin="10 0" Width="25" Height="25"
+                                                             VerticalAlignment="Center"
+                                                             Kind="FoodOutline" />
+                                                        <TextBlock Grid.Column="1" Text="{Binding Texto}" FontFamily="{StaticResource FreshDisplay}" FontWeight="Bold" VerticalAlignment="Center"
+                                                               FontSize="20" Margin="8,0,0,0" />
+                                                        <TextBlock Grid.Column="2" Text="{Binding PrecioExtraTexto}"
+                                                               Margin="5,0"
                                                                VerticalAlignment="Center" FontWeight="Bold" FontSize="13"
                                                                Foreground="{StaticResource PrimarioBrush}"
                                                                Visibility="{Binding TienePrecioExtra, Converter={StaticResource BoolToVis}}" />
-                                                    <StackPanel Grid.Column="3" Orientation="Horizontal" Margin="8,0,0,0"
+                                                        <StackPanel Grid.Column="4" Orientation="Horizontal" Margin="8,0,0,0"
                                                                 Visibility="{Binding MostrarCantidad, Converter={StaticResource BoolToVis}}">
-                                                        <Button Content="–" Style="{StaticResource BotonRedondo}" Width="32" Height="32"
+                                                            <Button Content="–" Style="{StaticResource BotonRedondo}" Width="32" Height="32"
                                                                 Command="{Binding MenosCommand}" />
-                                                        <TextBlock Text="{Binding Cantidad}" FontWeight="Bold" Width="24"
+                                                            <TextBlock Text="{Binding Cantidad}" FontWeight="Bold" Width="24"
                                                                    TextAlignment="Center" VerticalAlignment="Center" Margin="4,0" />
-                                                        <Button Content="+" Style="{StaticResource BotonRedondo}" Width="32" Height="32"
+                                                            <Button Content="+" Style="{StaticResource BotonRedondo}" Width="32" Height="32"
                                                                 Command="{Binding MasCommand}" />
-                                                    </StackPanel>
-                                                </Grid>
-                                            </Border>
-                                        </DataTemplate>
-                                    </ItemsControl.ItemTemplate>
-                                </ItemsControl>
-                            </StackPanel>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
-            </StackPanel>
-        </ScrollViewer>
+                                                        </StackPanel>
+                                                        <CheckBox
+                                                            Grid.Column="3"
+                                                            HorizontalAlignment="Right"
+                                                            VerticalAlignment="Center"
+                                                            Padding="10 0"
+                                                            Margin="5,0"
+                                                            IsChecked="{Binding Seleccionada}"
+                                                            HorizontalContentAlignment="Center"
+                                                            
+                                                            mah:CheckBoxHelper.CheckSize="45"
+                                                            mah:CheckBoxHelper.CheckCornerRadius="13"
+                                                            mah:CheckBoxHelper.CheckBackgroundFillChecked="{StaticResource PrimarioOscuroBrush}"
+                                                            mah:CheckBoxHelper.CheckBackgroundStrokeChecked="{StaticResource PrimarioOscuroBrush}"
+                                                            mah:CheckBoxHelper.CheckGlyphForegroundChecked="White"
 
-        <!-- Pie: cantidad + Continuar -->
-        <Grid Grid.Row="2" Margin="0,8,0,0">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="Auto" />
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="Auto" />
-            </Grid.ColumnDefinitions>
-            <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-                <Button Content="–" Style="{StaticResource BotonRedondo}" Command="{Binding MenosCommand}" />
-                <TextBlock Text="{Binding Cantidad}" FontSize="20" FontWeight="Bold" Width="34"
-                           TextAlignment="Center" VerticalAlignment="Center" Margin="10,0" />
-                <Button Content="+" Style="{StaticResource BotonRedondo}" Command="{Binding MasCommand}" />
-            </StackPanel>
-            <Button Grid.Column="2" Content="Continuar" Style="{StaticResource BotonPrimario}"
-                    Command="{Binding ContinuarCommand}" />
+                                                            mah:CheckBoxHelper.CheckBackgroundFillCheckedMouseOver="{StaticResource PrimarioOscuroBrush}"
+                                                            mah:CheckBoxHelper.CheckBackgroundStrokeCheckedMouseOver="{StaticResource PrimarioOscuroBrush}"
+                                                            mah:CheckBoxHelper.CheckGlyphForegroundCheckedMouseOver="White"
+
+                                                            mah:CheckBoxHelper.CheckBackgroundFillCheckedPressed="{StaticResource PrimarioOscuroBrush}"
+                                                            mah:CheckBoxHelper.CheckBackgroundStrokeCheckedPressed="{StaticResource PrimarioOscuroBrush}"
+                                                            mah:CheckBoxHelper.CheckGlyphForegroundCheckedPressed="White"/>
+
+                                                    </Grid>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- Pie: cantidad + Continuar -->
+            <Grid Grid.Row="2" Margin="0,10,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <Button Grid.Column="0" Width="55" Height="55" Margin="10 0"
+                    Click="Regresar_Click" Cursor="Hand">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border Background="#F0F0F0" CornerRadius="12">
+                                <iconPacks:PackIconMaterial Grid.Column="0" Width="20"
+                                     VerticalAlignment="Center"
+                                     HorizontalAlignment="Center"
+                                     Kind="TrashCanOutline" />
+                            </Border>
+                        </ControlTemplate>
+                    </Button.Template>
+                </Button>
+
+ 
+
+                <Button Width="55"
+                 Height="55"
+                 Grid.Column="1"
+                 Margin="10 0"
+                 Command="{Binding MenosCommand}"
+                 Cursor="Hand">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border Background="#F0F0F0" CornerRadius="12">
+                                <iconPacks:PackIconMaterial Grid.Column="0" Width="20"
+                                     VerticalAlignment="Center"
+                                     Foreground="#102015"
+                                     HorizontalAlignment="Center"
+                                     Kind="minus" />
+                            </Border>
+                        </ControlTemplate>
+                    </Button.Template>
+
+                </Button>
+                <!--<Button Grid.Column="1" Background="#33FFFFFF" Content="–" Width="44" Height="44" Command="{Binding MenosCommand}" />-->
+
+                <TextBlock Grid.Column="2" Text="{Binding Cantidad}" FontFamily="{StaticResource FreshDisplay}" FontSize="35" FontWeight="Bold" Width="40"
+               TextAlignment="Center" VerticalAlignment="Center" Margin="8,0" />
+
+                <Button Grid.Column="3" HorizontalAlignment="Left" Width="55" Height="55" Margin="0,0,8,0"
+            Command="{Binding MasCommand}" Cursor="Hand">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border Background="#F0F0F0" CornerRadius="12">
+                                <iconPacks:PackIconMaterial Grid.Column="0" Width="20"
+                                     VerticalAlignment="Center"
+                                     HorizontalAlignment="Center"
+                                     Foreground="#102015"
+                                     Kind="Plus" />
+                            </Border>
+                        </ControlTemplate>
+                    </Button.Template>
+                </Button>
+                <Button Grid.Column="4" Style="{StaticResource BotonPrimario}"
+            Command="{Binding ContinuarCommand}" Margin="15 0" Padding="20,0" Height="80">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Label Grid.Column="0" Content="AGREGAR" Foreground="White" FontWeight="Bold"
+                   VerticalAlignment="Center" FontSize="34" Margin="0,0,10,0"/>
+                        <Border Grid.Column="1" Background="#33FFFFFF" CornerRadius="8" Padding="10,4">
+                            <Label Content="{Binding PrecioTexto}" FontSize="34" Foreground="White" FontWeight="Bold"/>
+                        </Border>
+                    </Grid>
+                </Button>
+            </Grid>
         </Grid>
-    </Grid>
-</UserControl>
+    </Border>
+</Window>

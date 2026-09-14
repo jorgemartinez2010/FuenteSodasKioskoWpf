@@ -4,96 +4,581 @@
              xmlns:vm="clr-namespace:FuenteSodasKioskoWpf.ViewModels"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks" xmlns:Controls="http://metro.mahapps.com/winfx/xaml/controls"
              mc:Ignorable="d"
              d:DataContext="{d:DesignInstance Type=vm:PayViewModel}">
-
     <Grid>
         <Grid.Background>
             <Binding Path="BackgroundImage" />
         </Grid.Background>
 
-        <Grid Visibility="{Binding MostrarContenido, Converter={StaticResource BoolToVisibilityConverter}}" Margin="18,14">
+        <Grid Visibility="{Binding MostrarContenido, Converter={StaticResource BoolToVisibilityConverter}}">
+        <!--<Grid Visibility="Collapsed">-->
             <Grid.RowDefinitions>
-                <RowDefinition Height="Auto" />
+                <!--Header-->
+                <RowDefinition Height="146" />
+
+                <!--Contenido-->
                 <RowDefinition Height="*" />
-                <RowDefinition Height="Auto" />
+
+                <!--Footer-->
+                <RowDefinition Height="340" />
             </Grid.RowDefinitions>
 
-            <!-- Encabezado -->
-            <Grid Grid.Row="0" Margin="0,0,0,8">
+
+            <!--========================================================= 
+         HEADER                                                     
+         =========================================================-->
+
+            <Grid Grid.Row="0"
+          Background="{StaticResource PrimarioBrush}">
+
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
-                <Button Grid.Column="0" Content="Regresar" Style="{StaticResource BotonContorno}"
-                    Command="{Binding RegresarCommand}" />
-                <TextBlock Grid.Column="1" Text="PAGAR" HorizontalAlignment="Center" VerticalAlignment="Center"
-                       FontSize="26" FontWeight="Bold" Foreground="{StaticResource PrimarioBrush}" />
+
+
+                <!--Botón regresar-->
+                <Button Grid.Column="0" Width="68"
+                Height="68" Margin="38,0,20,0"
+                Command="{Binding RegresarCommand}" Cursor="Hand">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border Background="{StaticResource ColorBotonRegresar}" CornerRadius="12">
+                                <TextBlock VerticalAlignment="Center" HorizontalAlignment="Center">
+                                    <TextBlock.RenderTransform>
+                                        <ScaleTransform ScaleX="0.7" ScaleY="1.3"/>
+                                    </TextBlock.RenderTransform>
+                            <iconPacks:PackIconMaterial Grid.Column="0" Width="20" Height="20"
+                                 VerticalAlignment="Center"
+                                 Foreground="White"
+                                 HorizontalAlignment="Center"
+                                 Kind="LessThan" />
+                                </TextBlock>
+                            </Border>
+                        </ControlTemplate>
+                    </Button.Template>
+                </Button>
+
+                <!--Títulos-->
+                <StackPanel Grid.Column="1"
+                    VerticalAlignment="Center" HorizontalAlignment="Center">
+
+                    <TextBlock Text="Pagar"
+                       FontSize="43"
+                       FontWeight="Bold"
+                       FontFamily="{StaticResource FreshDisplay}"
+                       Foreground="White"/>
+
+                    <TextBlock Text="{Binding TotalArticulos, StringFormat={}{0} artículos}"
+                       FontSize="22"
+                       FontFamily="{StaticResource FreshDisplayLight}"
+                       Foreground="#D8E6DA"
+                       Margin="0,3,0,0"/>
+                </StackPanel>
+
+                <!--Carrito-->
+                <TextBlock Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="30 0">
+                <iconPacks:PackIconMaterial Grid.Column="0" 
+                                            Width="50" 
+                                            Height="50" 
+                                            Foreground="White" 
+                                            Kind="AccountCashOutline" />
+                </TextBlock>
             </Grid>
 
-            <!-- Resumen -->
-            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
-                <StackPanel>
-                    <TextBlock Text="Tu pedido" FontSize="20" FontWeight="Bold" Margin="0,4,0,8" />
 
-                    <ItemsControl ItemsSource="{Binding Lineas}">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <Grid Margin="0,10">
+
+            <!--========================================================= 
+         LISTA DE PRODUCTOS                                         
+         =========================================================-->
+
+            <ScrollViewer Grid.Row="1"
+                  VerticalScrollBarVisibility="Auto"
+                  HorizontalScrollBarVisibility="Disabled"
+                  Padding="34,22,34,20">
+
+                <ItemsControl ItemsSource="{Binding Lineas}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Background="White"
+                            CornerRadius="24"
+                            Margin="0,0,0,22"
+                            Padding="10">
+                                <Border.Effect>
+                                    <DropShadowEffect
+                                    Color="#000000"
+                                    BlurRadius="24"
+                                    ShadowDepth="7"
+                                    Direction="270"
+                                    Opacity="0.14"/>
+                                </Border.Effect>
+
+                                <Grid>
                                     <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto" />
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="Auto" />
+                                        <!--Imagen-->
+                                        <ColumnDefinition Width="150"/>
+                                        <!--Información-->
+                                        <ColumnDefinition Width="*"/>
+
+                                        <ColumnDefinition Width="*"/>
                                     </Grid.ColumnDefinitions>
+                                    <!--================================================= 
+                                 IMAGEN                                             
+                                 =================================================-->
 
-                                    <Grid Grid.Column="0" Width="60" Height="60" VerticalAlignment="Center">
-                                        <Border Background="#E3E8E3" CornerRadius="8" />
-                                        <Image Source="{Binding Imagen}" Stretch="UniformToFill" />
-                                    </Grid>
+                                    <Border Grid.Column="0"
+                                    Width="146"
+                                    Height="146"
+                                    Background="{StaticResource ColorLight}"
+                                    CornerRadius="18"
+                                    VerticalAlignment="Center">
 
-                                    <StackPanel Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center">
-                                        <TextBlock Text="{Binding Descripcion}" FontWeight="Bold" FontSize="15" TextWrapping="Wrap" />
-                                        <TextBlock Text="{Binding DetalleLinea}" FontSize="12" Foreground="{StaticResource Texto2Brush}" />
-                                        <TextBlock Text="{Binding ResumenOpciones}" FontSize="12" Foreground="{StaticResource Texto2Brush}"
-                                               TextWrapping="Wrap"
-                                               Visibility="{Binding TieneOpciones, Converter={StaticResource BoolToVis}}" />
+                                        <Image Source="{Binding Imagen}"
+                                       Stretch="Uniform"
+                                       Margin="12"/>
+                                    </Border>
+
+                                    <!--================================================= 
+                                 INFORMACIÓN                                         
+                                 =================================================-->
+
+                                    <StackPanel Grid.Column="1"
+                                        VerticalAlignment="Center"
+                                        Margin="22,0,20,0">
+
+                                        <TextBlock Text="{Binding Descripcion}"
+                                           FontSize="28"
+                                           FontWeight="Bold"
+                                           FontFamily="{StaticResource FreshDisplay}"
+                                           Foreground="{StaticResource TextoBrush}"
+                                           TextWrapping="Wrap"/>
+
+                                        <TextBlock Text="{Binding ResumenOpciones}"
+                                           FontSize="16"
+                                           Foreground="{StaticResource Texto2Brush}"
+                                           FontFamily="{StaticResource FreshDisplayLight}"
+                                           TextWrapping="Wrap"
+                                           Margin="0,8,0,0"
+                                           Visibility="{Binding TieneOpciones,
+                                               Converter={StaticResource BoolToVis}}"/>
+
+                                        <TextBlock Text="{Binding DetalleLinea}"
+                                           FontSize="30"
+                                           FontWeight="Bold"
+                                           FontFamily="{StaticResource FreshDisplay}"
+                                           Foreground="{StaticResource PrimarioBrush}"
+                                           Margin="0,12,0,0"/>
                                     </StackPanel>
 
-                                    <TextBlock Grid.Column="2" Text="{Binding ImporteTexto}" VerticalAlignment="Center"
-                                           FontWeight="Bold" FontSize="17" />
+                                    <!--================================================= 
+                                 TOTAL                                         
+                                 =================================================-->
+                                    <TextBlock Grid.Column="2" Text="{Binding ImporteTexto}" HorizontalAlignment="Right" Padding="10 0" 
+                                           VerticalAlignment="Center" FontWeight="Bold" FontSize="40" FontFamily="{StaticResource FreshDisplay}" Foreground="{StaticResource PrimarioBrush}" />
                                 </Grid>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
 
-                    <Border Height="1" Background="{StaticResource BordeBrush}" Margin="0,8" />
+                            </Border>
 
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-                        <TextBlock Grid.Column="0" Text="Total a pagar" FontSize="20" FontWeight="Bold" />
-                        <TextBlock Grid.Column="1" Text="{Binding TotalTexto}" FontSize="24" FontWeight="Bold"
-                               Foreground="{StaticResource PrimarioBrush}" />
-                    </Grid>
-                </StackPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+
+                </ItemsControl>
+
             </ScrollViewer>
 
-            <!-- Métodos de pago -->
-            <Grid Grid.Row="2" Margin="0,8,0,0">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="*" />
-                </Grid.ColumnDefinitions>
-                <Button Grid.Column="0" Content="Tarjeta Ley" Style="{StaticResource BotonPrimario}" Height="64" FontSize="20"
+
+
+            <!--========================================================= 
+         FOOTER                                                     
+         =========================================================-->
+
+            <Border Grid.Row="2"
+            Background="White"
+            CornerRadius="30,30,0,0"
+            Padding="38,28,38,32">
+
+                <Grid>
+
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+
+                    <!--================================================= 
+                 SUBTOTAL                                           
+                 =================================================-->
+
+                    <Grid Grid.Row="0"
+                  Margin="0,0,0,12">
+
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+
+                        <TextBlock Grid.Column="0"
+                           Text="Subtotal"
+                           FontSize="22"
+                           FontFamily="{StaticResource FreshDisplayLight}"
+                           Foreground="{StaticResource Texto2Brush}"/>
+
+                        <TextBlock Grid.Column="1"
+                           Text="{Binding TotalTexto}"
+                           FontFamily="{StaticResource FreshDisplay}"
+                           FontSize="23"
+                           FontWeight="Regular"
+                           Foreground="{StaticResource TextoBrush}"/>
+                    </Grid>
+
+
+                    <!--================================================= 
+                 ARTÍCULOS                                           
+                 =================================================-->
+
+                    <Grid Grid.Row="1"
+                  Margin="0,0,0,22">
+
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+
+                        <TextBlock Grid.Column="0"
+                           Text="Artículos"
+                           FontSize="22"
+                           FontFamily="{StaticResource FreshDisplayLight}"
+                           Foreground="{StaticResource Texto2Brush}"/>
+
+                        <TextBlock Grid.Column="1"
+                           Text="{Binding TotalArticulos}"
+                           FontSize="23"
+                           FontFamily="{StaticResource FreshDisplay}"
+                           FontWeight="Regular"
+                           Foreground="{StaticResource TextoBrush}"/>
+                    </Grid>
+
+
+                    <!--================================================= 
+                 TOTAL                                               
+                 =================================================-->
+
+                    <Grid Grid.Row="2"
+                  Margin="0,0,0,26">
+
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+
+                        <TextBlock Grid.Column="0"
+                           Text="Total a pagar"
+                           FontSize="30"
+                           FontWeight="Bold"
+                           FontFamily="{StaticResource FreshDisplay}"
+                           Foreground="{StaticResource TextoBrush}"
+                           VerticalAlignment="Center"/>
+
+                        <TextBlock Grid.Column="1"
+                           Text="{Binding TotalTexto}"
+                           FontSize="48"
+                           FontWeight="Bold"
+                           FontFamily="{StaticResource FreshDisplay}"
+                           Foreground="{StaticResource PrimarioBrush}"
+                           VerticalAlignment="Center"/>
+                    </Grid>
+
+
+                    <!--================================================= 
+                 BOTONES                                             
+                 =================================================-->
+
+                    <Grid Grid.Row="3" Margin="0,8,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Button Grid.Column="0" Style="{StaticResource BotonPrimario}" Height="64" FontSize="20"
+                        Margin="0 0 7 0" Command="{Binding TarjetaLeyCommand}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <iconPacks:PackIconMaterial Grid.Column="0" 
+                                          Width="40" 
+                                          Height="40" 
+                                          Foreground="White" 
+                                          Kind="AccountCreditCard" />
+                                <TextBlock Grid.Column="1" Margin="10 0" VerticalAlignment="Center" FontSize="30" FontFamily="{StaticResource FreshDisplay}" Text="Tarjeta Ley" />
+                            </Grid>
+                        </Button>
+                        <Button Grid.Column="0" Content="Tarjeta Ley" Style="{StaticResource BotonPrimario}" Height="64" FontSize="20"
                     Margin="0,0,7,0" Command="{Binding TarjetaLeyCommand}" />
-                <Button Grid.Column="1" Content="Efectivo" Style="{StaticResource BotonPrimario}" Height="64" FontSize="20"
+                        <Button Grid.Column="1" Content="Efectivo" Style="{StaticResource BotonPrimario}" Height="64" FontSize="20"
                     Margin="7,0" Command="{Binding EfectivoCommand}" />
-                <Button Grid.Column="2" Content="Tarjeta" Style="{StaticResource BotonPrimario}" Height="64" FontSize="20"
+                        <Button Grid.Column="1" Style="{StaticResource BotonPrimario}" Height="64" FontSize="20"
+                   Margin="7 0 7 0" Command="{Binding EfectivoCommand}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <iconPacks:PackIconMaterial Grid.Column="0" 
+                                            Width="40" 
+                                            Height="40" 
+                                            Foreground="White" 
+                                            Kind="Cash" />
+                                <TextBlock Grid.Column="1" Margin="10 0" VerticalAlignment="Center" FontSize="30" FontFamily="{StaticResource FreshDisplay}" Text="Efectivo" />
+                            </Grid>
+                        </Button>
+                        <Button Grid.Column="2" Content="Tarjeta" Style="{StaticResource BotonPrimario}" Height="64" FontSize="20"
                     Margin="7,0,0,0" Command="{Binding TarjetaCommand}" />
-            </Grid>
+                        <Button Grid.Column="2" Style="{StaticResource BotonPrimario}" Height="64" FontSize="20"
+                   Margin="7,0,0,0" Command="{Binding TarjetaCommand}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <iconPacks:PackIconMaterial Grid.Column="0" 
+                                            Width="40" 
+                                            Height="40" 
+                                            Foreground="White" 
+                                            Kind="CreditCard" />
+                                <TextBlock Grid.Column="1" Margin="10 0" VerticalAlignment="Center" FontSize="30" FontFamily="{StaticResource FreshDisplay}" Text="Tarjeta" />
+                            </Grid>
+                        </Button>
+                    </Grid>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!--========================================================= 
+            GRID PAGO CON TARJETA                                                     
+         =========================================================-->
+        <Grid Visibility="{Binding PayStatus, Converter={StaticResource EnumToVisibilityConverter}, ConverterParameter=ProcesandoTarjeta}">
+        <!--<Grid>-->
+            <Grid.RowDefinitions>
+                <RowDefinition Height="6*" />
+                <RowDefinition Height="1*" />
+            </Grid.RowDefinitions>
+            <Border Background="White"
+                CornerRadius="24"
+                        Grid.Row="0"
+                Padding="50,60,50,70"
+                        VerticalAlignment="Center"
+                HorizontalAlignment="Center"
+                Width="900"
+                Height="Auto">
+                <Border.Effect>
+                    <DropShadowEffect
+                    Color="#000000"
+                    BlurRadius="24"
+                    ShadowDepth="7"
+                    Direction="270"
+                    Opacity="0.4"/>
+                </Border.Effect>
+                <StackPanel HorizontalAlignment="Center">
+                    <!--Ícono check-->
+                    <!--<Border Width="280" Height="280"
+                        CornerRadius="140"
+                        Background="#e2f1cf"
+                        Margin="0,0,0,32">
+                        <Border Width="250" Height="250"
+                            CornerRadius="125"
+                            Background="{StaticResource PrimarioBrush}"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center">
+                            <Path Data="M20,50 L40,68 L75,25"
+                              Stroke="White"
+                              StrokeThickness="11"
+                              StrokeStartLineCap="Round"
+                              StrokeEndLineCap="Round"
+                              StrokeLineJoin="Round"
+                              Stretch="Uniform"
+                              Width="90" Height="90" />
+                        </Border>
+                    </Border>-->
+                    <Image Source="{Binding TerminalPagoPath, TargetNullValue={x:Null}}"
+                           Stretch="Uniform"
+                           HorizontalAlignment="Center"
+                           Width="400" />
+                    <TextBlock Text="PAGO CON TARJETA"
+                         FontSize="42" FontWeight="Bold"
+                         Foreground="{StaticResource ColorMedio}"
+                         TextAlignment="Center"
+                         FontFamily="{StaticResource FreshDisplay}"
+                         TextWrapping="WrapWithOverflow"
+                         Margin="0,0,0,18" />
+
+                    <TextBlock Text="Sigue las instrucciones en la terminal"
+                           FontSize="70" FontWeight="Bold"
+                           Foreground="{StaticResource PrimarioBrush}"
+                           TextAlignment="Center"
+                           Width="480"
+                           FontFamily="{StaticResource FreshDisplay}"
+                           TextWrapping="WrapWithOverflow"
+                           Margin="0,0,0,18" />
+
+                    <TextBlock Text="Inserta, desliza o acerca tu tarjeta en la terminal de pago."
+                           FontSize="42"
+                               TextAlignment="Center"
+                           FontFamily="{StaticResource FreshDisplayLight}"
+                               TextWrapping="WrapWithOverflow"
+                           HorizontalAlignment="Center"
+                           Foreground="Gray"
+                           Margin="0,10,0,26" />
+
+                    <Border Background="#FCEFDA"
+                            CornerRadius="16"
+                            Padding="26,14"
+                            Margin="0,60,0,28">
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                            <iconPacks:PackIconBootstrapIcons Kind="ExclamationTriangle"
+                                          Foreground="#9C5700"
+                                          Width="27" Height="27"
+                                          VerticalAlignment="Center"
+                                          Margin="0,0,12,0" />
+                            <TextBlock Text="No retires tu tarjeta hasta que se te indique."
+                                       FontWeight="Bold"
+                                       FontFamily="{StaticResource FreshDisplay}"
+                                       FontSize="32"
+                                       Foreground="#9C5700"
+                                       VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Border>
+
+            <StackPanel HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                            Grid.Row="1">
+
+                <TextBlock Text="{Binding Marca.EsloganPie}" HorizontalAlignment="Center"
+                   FontSize="64" FontWeight="Bold" FontStyle="Italic" Foreground="{StaticResource PrimarioBrush}"
+                   Margin="0,16,0,0" />
+                <TextBlock Text="{Binding Marca.NombreNegocioExtendido}" FontFamily="{StaticResource FreshDisplayLight}" HorizontalAlignment="Center" Margin="0,0,0,0"
+                   FontSize="40" Foreground="#8A9A8A" />
+            </StackPanel>
+        </Grid>
+
+        <!--========================================================= 
+            GRID VENTA EXITOSA                                                     
+         =========================================================-->
+        <Grid Visibility="{Binding PayStatus, Converter={StaticResource EnumToVisibilityConverter}, ConverterParameter=Exitoso}">
+        <!--<Grid>-->
+            <Grid.RowDefinitions>
+                <RowDefinition Height="3*" />
+                <RowDefinition Height="1*" />
+            </Grid.RowDefinitions>
+            <Border Background="White"
+                CornerRadius="24"
+                        Grid.Row="0"
+                Padding="50,60,50,70"
+                        VerticalAlignment="Center"
+                HorizontalAlignment="Center"
+                Width="900"
+                Height="Auto">
+                    <Border.Effect>
+                        <DropShadowEffect
+                    Color="#000000"
+                    BlurRadius="24"
+                    ShadowDepth="7"
+                    Direction="270"
+                    Opacity="0.4"/>
+                    </Border.Effect>
+                    <StackPanel HorizontalAlignment="Center">
+                        <!--Ícono check-->    
+                        <Border Width="280" Height="280"
+                        CornerRadius="140"
+                        Background="{StaticResource ColorLight}"
+                        Margin="0,0,0,32">
+                            <Border Width="250" Height="250"
+                            CornerRadius="125"
+                            Background="{StaticResource PrimarioBrush}"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center">
+                                <Path Data="M20,50 L40,68 L75,25"
+                              Stroke="White"
+                              StrokeThickness="11"
+                              StrokeStartLineCap="Round"
+                              StrokeEndLineCap="Round"
+                              StrokeLineJoin="Round"
+                              Stretch="Uniform"
+                              Width="90" Height="90" />
+                            </Border>
+                        </Border>
+
+                        <TextBlock Text="¡Gracias por tu compra!"
+                           FontSize="88" FontWeight="Bold"
+                           Foreground="{StaticResource PrimarioBrush}"
+                           TextAlignment="Center"
+                           Width="480"
+                           FontFamily="{StaticResource FreshDisplay}"
+                           TextWrapping="WrapWithOverflow"
+                           Margin="0,0,0,18" />
+
+                        <TextBlock Text="Tu pedido fue registrado con éxito."
+                           FontSize="32"
+                           FontFamily="{StaticResource FreshDisplayLight}"
+                           HorizontalAlignment="Center"
+                           Foreground="Gray"
+                           Margin="0,0,0,26" />
+
+                        
+        <!--<Border Background="#e2f1cf"
+                        CornerRadius="16"
+                        Padding="26,14"
+                        Margin="0,0,0,28">
+                            <TextBlock Text="PEDIDO #A-1042"
+                               FontWeight="Bold"
+                               FontFamily="{StaticResource FreshDisplay}"
+                               HorizontalAlignment="Center"
+                               FontSize="42"
+                               Foreground="{StaticResource PrimarioBrush}" />
+                        </Border>
+
+                        <TextBlock Margin="0,0,0,28" TextWrapping="Wrap" HorizontalAlignment="Center" FontSize="32" FontFamily="{StaticResource FreshDisplayLight}" Foreground="Gray">
+                            <Run Text="Escucha tu número y "/>
+                            <Run Text="pasa por tu pedido." Foreground="Black" FontFamily="{StaticResource FreshDisplay}" FontWeight="Bold"/>
+                        </TextBlock>-->
+        
+
+                    <Image Source="{Binding LogoPath, TargetNullValue={x:Null}}"
+                   Stretch="Uniform"
+                   Width="400" />
+                </StackPanel>
+                </Border>
+
+                <StackPanel HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                            Grid.Row="1">
+                    <TextBlock Text="Volviendo al inicio..."
+                   FontSize="34"
+                   FontFamily="{StaticResource FreshDisplayLight}"
+                   Foreground="Gray"
+                   HorizontalAlignment="Center"
+                   Margin="0,0,0,8" />
+                    <Controls:MetroProgressBar Minimum="0" Maximum="5"
+                    Width="600"
+                    Value="{Binding ProgresoBarra}"
+                    Foreground="{StaticResource PrimarioBrush}"
+                    Height="8" />
+
+                    <TextBlock Text="{Binding Marca.EsloganPie}" HorizontalAlignment="Center"
+                   FontSize="64" FontWeight="Bold" FontStyle="Italic" Foreground="{StaticResource PrimarioBrush}"
+                   Margin="0,16,0,0" />
+                    <TextBlock Text="{Binding Marca.NombreNegocioExtendido}" FontFamily="{StaticResource FreshDisplayLight}" HorizontalAlignment="Center" Margin="0,0,0,0"
+                   FontSize="40" Foreground="#8A9A8A" />
+                </StackPanel>
         </Grid>
     </Grid>
 </UserControl>

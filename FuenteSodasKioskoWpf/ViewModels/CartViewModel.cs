@@ -19,6 +19,8 @@ public partial class CartViewModel : BaseViewModel
     public string TotalTexto => _carrito.Total.ToString("C2");
     public bool HayItems => _carrito.TotalPiezas > 0;
 
+    public int TotalArticulos => _carrito.TotalPiezas;
+
     public CartViewModel(CartService carrito, NavigationService nav, IXMLService xmlService)
     {
         _carrito = carrito;
@@ -33,6 +35,7 @@ public partial class CartViewModel : BaseViewModel
     {
         OnPropertyChanged(nameof(TotalTexto));
         OnPropertyChanged(nameof(HayItems));
+        OnPropertyChanged(nameof(TotalArticulos));
     }
 
     private void RefrescarTotalConfirmado()
@@ -44,13 +47,9 @@ public partial class CartViewModel : BaseViewModel
     [RelayCommand]
     private void Menos(LineaPedido l)
     {
-        if (l.Cantidad <= 1)
-            _carrito.Quitar(l);
-        else
+        if (l.Cantidad > 1)
             _carrito.CambiarCantidad(l, -1);
 
-        if (!HayItems)
-            Cerrar();
     }
     [RelayCommand]
     private void Quitar(LineaPedido l)

@@ -4,6 +4,7 @@ using FuenteSodasKioskoWpf.Models;
 using FuenteSodasKioskoWpf.Services;
 using FuenteSodasKioskoWpf.Services.Images;
 using FuenteSodasKioskoWpf.ViewModels;
+using FuenteSodasKioskoWpf.Views;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Http;
@@ -27,6 +28,9 @@ public partial class App : Application
     {
         Application.Current.Resources["PrimarioBrush"] = CrearBrush(marca.ColorPrimario);
         Application.Current.Resources["PrimarioOscuroBrush"] = CrearBrush(marca.ColorPrimarioOscuro);
+        Application.Current.Resources["ColorMedio"] = CrearBrush(marca.ColorMedio);
+        Application.Current.Resources["ColorLight"] = CrearBrush(marca.ColorLight);
+        Application.Current.Resources["ColorBotonRegresar"] = CrearBrush(marca.ColorBotonRegresar);
         Application.Current.Resources["AcentoBrush"] = CrearBrush(marca.ColorAcento);
         Application.Current.Resources["FondoBrush"] = CrearBrush(marca.ColorFondo);
         Application.Current.Resources["TextoSobrePrimarioBrush"] = CrearBrush(marca.ColorTextoSobrePrimario);
@@ -101,7 +105,6 @@ public partial class App : Application
         bool usarBd = bool.TryParse(config["UsarBaseDatos"], out var b) && b;
         if (usarBd)
         {
-            //string cs = config.GetConnectionString("FuenteSodas") ?? string.Empty;
             string cs = config.GetConnectionString("FuenteSodasCasaLey") ?? string.Empty;
             s.AddSingleton<IMenuRepository>(_ => new SqlMenuRepository(cs));
             s.AddSingleton<ImageService>(_ => new ImageService(cs));
@@ -131,11 +134,13 @@ public partial class App : Application
         s.AddSingleton<ITouchKeyboardService, TouchKeyboardService>();
         s.Configure<ThemeConfig>(config.GetSection("Marca"));
         s.AddSingleton<IThemeProvider, MarcaProvider>();
+
         // ---- Ventana y ViewModels ----
         s.AddSingleton<MainViewModel>();
         s.AddSingleton<MainWindow>();
         s.AddTransient<WelcomeViewModel>();
         s.AddTransient<MenuViewModel>();
+        s.AddTransient<CustomizeView>();
         s.AddTransient<CustomizeViewModel>();
         s.AddTransient<CartViewModel>();
         s.AddTransient<PayViewModel>();

@@ -22,16 +22,21 @@ namespace FuenteSodasKioskoWpf.Services
             Theme = new Marca
             {
                 NombreNegocio = _config.NombreNegocio,
-                TituloBienvenida = "¡Bienvenido!",
-                SubtituloBienvenida = "Seleccione una opción para continuar",
-                SloganPie = "¡Me encanta!",
+                TituloBienvenida = _config.TituloBienvenida,
+                SubtituloBienvenida = _config.SubtituloBienvenida,
+                EsloganPie = _config.EsloganPie,
+                NombreNegocioExtendido = _config.NombreNegocioExtendido,
                 ColorPrimario = tema.ColorPrimario,
                 ColorPrimarioOscuro = tema.ColorPrimarioOscuro,
+                ColorMedio = tema.ColorMedio,
+                ColorLight = tema.ColorLight,
+                ColorBotonRegresar = tema.ColorBotonRegresar,
                 ColorAcento = tema.ColorAcento,
                 ColorFondo = tema.ColorFondo,
                 ColorTextoSobrePrimario = tema.ColorTextoSobrePrimario,
                 SegundosInactividadReinicio = 0,
-                Logo = _config.LogoPath
+                Logo = _config.LogoPath,
+                TerminalPago = tema.TerminalPagoPath
             };
             return Task.CompletedTask;
         }

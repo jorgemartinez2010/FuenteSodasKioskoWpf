@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.Input;
 using FuenteSodasKioskoWpf.Interfaces;
 using FuenteSodasKioskoWpf.Models;
 using FuenteSodasKioskoWpf.Services;
+using MahApps.Metro.Actions;
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Threading.Tasks;
@@ -23,6 +24,7 @@ public partial class CustomizeViewModel : BaseViewModel
     [ObservableProperty] private string _precioTexto = string.Empty;
     [ObservableProperty] private ImageSource? _imagen;
     [ObservableProperty] private int _cantidad = 1;
+    [ObservableProperty] private bool _containsIngredients = false;
 
     private decimal _precioBase;
 
@@ -48,6 +50,12 @@ public partial class CustomizeViewModel : BaseViewModel
         var grupos = result.Data.Headers;
         var opciones = result.Data.Options;
 
+        if(grupos.Count == 0 || opciones.Count == 0)
+        {
+            ContainsIngredients = false;
+            return;
+        }
+        ContainsIngredients = true;
         Grupos.Clear();
         foreach (var g in grupos)
         {
@@ -85,11 +93,14 @@ public partial class CustomizeViewModel : BaseViewModel
             Imagen = Imagen
         });
 
-        if (Origen is MenuViewModel origenVm)
-        {
-            origenVm.OnCarritoCambiado();
-            _nav.Mostrar(Origen);
-        }
+        SolicitarCierre?.Invoke(true);
+
+        //if (Origen is MenuViewModel origenVm)
+        //{
+        //    origenVm.OnCarritoCambiado();
+        //    _nav.Mostrar(Origen);
+        //}
+        
     }
     [RelayCommand]
     private void Regresar()
@@ -120,7 +131,6 @@ public partial class GrupoVM : ObservableObject
 
         foreach (var o in Opciones.Where(o => !ReferenceEquals(o, elegida)))
             o.Seleccionada = false;
-        
     }
 }
 
@@ -135,7 +145,7 @@ public partial class OpcionVM : ObservableObject
 
     public string Texto => Opcion.BDescripcion;
     public bool TienePrecioExtra => Opcion.UPCCosto.Length > 0;
-    public static string PrecioExtraTexto => 0.00.ToString("C2"); //Opcion.PrecioExtra > 0 ? "+ " + Opcion.PrecioExtra.ToString("C2") : string.Empty;
+    public static string PrecioExtraTexto => 0.00.ToString("C2");
     public bool MostrarCantidad => Grupo.CapturaCantidad && Seleccionada;
 
     public OpcionVM(POSMenuFuenteSodasDet opcion, GrupoVM grupo)
@@ -146,8 +156,8 @@ public partial class OpcionVM : ObservableObject
 
     partial void OnSeleccionadaChanged(bool value)
     {
-        if (value) Grupo.AsegurarSeleccionUnica(this);
-        OnPropertyChanged(nameof(MostrarCantidad));
+        //if (value) Grupo.AsegurarSeleccionUnica(this);
+        //OnPropertyChanged(nameof(MostrarCantidad));
     }
 
     [RelayCommand] private void Mas() => Cantidad++;

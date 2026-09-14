@@ -5,14 +5,25 @@
              xmlns:converters="clr-namespace:FuenteSodasKioskoWpf.Utilities"
              xmlns:views="clr-namespace:FuenteSodasKioskoWpf.Views">
     <Application.Resources>
+        
+        
         <ResourceDictionary>
+            
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="Resources/Styles.xaml" />
                 <ResourceDictionary Source="pack://application:,,,/MahApps.Metro;component/Styles/Controls.xaml" />
+                <ResourceDictionary Source="pack://application:,,,/MahApps.Metro;component/Styles/Fonts.xaml" />
+                <ResourceDictionary Source="pack://application:,,,/MahApps.Metro;component/Styles/Themes/Light.Blue.xaml" />
+               
             </ResourceDictionary.MergedDictionaries>
 
             <BooleanToVisibilityConverter x:Key="BoolToVis" />
+            <converters:EnumToVisibilityConverter x:Key="EnumToVisibilityConverter" />
+            <!-- Familia con Regular + Bold (mismo nombre interno, WPF elige por FontWeight) -->
+            <FontFamily x:Key="FreshDisplay">/Assets/Fonts/#Fresh Display</FontFamily>
 
+            <!-- Familia separada para Light -->
+            <FontFamily x:Key="FreshDisplayLight">/Assets/Fonts/#Fresh Display Light</FontFamily>
             <!-- Mapa ViewModel -> Vista -->
             <DataTemplate DataType="{x:Type vm:WelcomeViewModel}">
                 <views:WelcomeView />
