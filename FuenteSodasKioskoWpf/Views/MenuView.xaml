@@ -222,7 +222,7 @@
                            TextWrapping="Wrap" Margin="0,2,0,0" />
 
                                                 <!-- Descripción real del producto, recortada a UNA línea como en el mockup -->
-                                                <TextBlock Text="Descripcion de producto: Lorem ipsum dolor sit amet, consectetur adipiscing elit. Fusce iaculis justo sit amet quam ornare egestas quis nec enim. In accumsan, mauris sed blandit iaculis, magna sem ultricies lorem, id ullamcorper odio urna vitae nunc."
+                                                <TextBlock Text="{Binding Nombre}"
                                                    FontSize="20" FontFamily="{StaticResource FreshDisplayLight}"
                                                    Foreground="#8A8A8A"
                                                    TextWrapping="Wrap" TextTrimming="CharacterEllipsis"

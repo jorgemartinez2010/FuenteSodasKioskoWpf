@@ -66,8 +66,8 @@ public partial class App : Application
             args.Handled = true; // evita el cierre abrupto
         };
 
-        //_focusGuard = new FocusGuardService();
-        //_focusGuard.Iniciar();
+        _focusGuard = new FocusGuardService();
+        _focusGuard.Iniciar();
 
         // Inyección de dependencias.
         var sc = new ServiceCollection();

@@ -22,7 +22,7 @@ namespace FuenteSodasKioskoWpf.Services
                 lock (_lock)
                 {
                     File.AppendAllText(_ruta,
-                        $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss.fff}] ── {titulo} ──────V3.3.0────────────{Environment.NewLine}" +
+                        $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss.fff}] ── {titulo} ──────V3.4.0────────────{Environment.NewLine}" +
                         $"{mensaje}{Environment.NewLine}{Environment.NewLine}"
                     );
                 }
@@ -40,7 +40,7 @@ namespace FuenteSodasKioskoWpf.Services
                 lock (_lock)
                 {
                     File.AppendAllText(_ruta,
-                        $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss.fff}] ── {titulo} ───────V3.3.0───────────{Environment.NewLine}" +
+                        $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss.fff}] ── {titulo} ───────V3.4.0───────────{Environment.NewLine}" +
                         $"{xml.ToString()}{Environment.NewLine}{Environment.NewLine}"
                     );
                 }
@@ -58,7 +58,7 @@ namespace FuenteSodasKioskoWpf.Services
                 lock (_lock)
                 {
                     File.AppendAllText(_ruta,
-                        $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss.fff}] ── ERROR ────────V3.3.0──────────{Environment.NewLine}" +
+                        $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss.fff}] ── ERROR ────────V3.4.0──────────{Environment.NewLine}" +
                         $"{mensaje}{Environment.NewLine}" +
                         $"{ex.Message}{Environment.NewLine}{Environment.NewLine}"
                     );
