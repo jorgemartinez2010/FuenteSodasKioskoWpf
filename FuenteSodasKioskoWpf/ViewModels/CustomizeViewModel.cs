@@ -94,12 +94,6 @@ public partial class CustomizeViewModel : BaseViewModel
         });
 
         SolicitarCierre?.Invoke(true);
-
-        //if (Origen is MenuViewModel origenVm)
-        //{
-        //    origenVm.OnCarritoCambiado();
-        //    _nav.Mostrar(Origen);
-        //}
         
     }
     [RelayCommand]

@@ -1,5 +1,6 @@
 ﻿using FuenteSodasKioskoWpf.Interfaces;
 using FuenteSodasKioskoWpf.Models;
+using FuenteSodasKioskoWpf.Models.Response;
 using FuenteSodasKioskoWpf.Views;
 using System;
 using System.Collections.Generic;
@@ -10,17 +11,21 @@ using System.Windows;
 
 namespace FuenteSodasKioskoWpf.Services
 {
-    
+
     public class DialogService : IDialogService
     {
         private readonly IBuscadorProductoPorCodigo _buscar;
-        public DialogService(IBuscadorProductoPorCodigo buscar)
+        private readonly CartService _cartService; // o ICartService si tienes la interfaz
+
+        public DialogService(IBuscadorProductoPorCodigo buscar, CartService cartService)
         {
             _buscar = buscar;
+            _cartService = cartService;
         }
-        public Task<Producto?> MostrarEscaneoManualAsync()
+
+        public Task<AddItemGrabGoResponse?> MostrarEscaneoManualAsync()
         {
-            var window = new Grab_GoModal(codigo => _buscar.BuscarAsync(codigo))
+            var window = new Grab_GoModal(codigo => _buscar.BuscarAsync(codigo), _cartService)
             {
                 Owner = Application.Current.MainWindow
             };

@@ -355,7 +355,7 @@ public partial class MenuViewModel : BaseViewModel
         var producto = await _dialogService.MostrarEscaneoManualAsync();
         if (producto != null)
         {
-            Debug.WriteLine(producto.Upc);
+            Debug.WriteLine(producto);
         }
     }
 }

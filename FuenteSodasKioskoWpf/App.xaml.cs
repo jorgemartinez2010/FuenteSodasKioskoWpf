@@ -136,7 +136,7 @@ public partial class App : Application
         s.AddSingleton<IThemeProvider, MarcaProvider>();
         s.AddSingleton<IBarcodeScannerService, KeyboardWedgeBarcodeService>();
         s.AddSingleton<IDialogService, DialogService>();
-        s.AddSingleton<IBuscadorProductoPorCodigo, ProductoBuscadorMock>();
+        s.AddSingleton<IBuscadorProductoPorCodigo, XmlBuscadorGrabGo>();
         s.AddSingleton<ICategoriasService, CategoriasService>();
         // ---- Ventana y ViewModels ----
         s.AddSingleton<MainViewModel>();

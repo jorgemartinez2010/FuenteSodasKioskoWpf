@@ -17,5 +17,6 @@ namespace FuenteSodasKioskoWpf.Interfaces
         Task<(int RequestID, int ResponseCode)> PayCash(decimal Amount);
         Task<(int RequestID, int ResponseCode)> PayCard(string Identifier, decimal Amount, string Description);
         Task<AddCustomerResponse> AddCustomer(string numeroEmpleado, ICallbackHandler handler);
+        Task<AddItemGrabGoResponse> AddItemGrabGo(string CodigoEscaneado);
     }
 }

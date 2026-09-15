@@ -391,5 +391,46 @@ namespace FuenteSodasKioskoWpf.Services
 
             return (requestId, responseCode);
         }
+        public async Task<AddItemGrabGoResponse> AddItemGrabGo(string CodigoEscaneado)
+        {
+            XDocument xml;
+            try
+            {
+                xml = new XDocument(
+                    new XDeclaration("1.0", "UTF-8", null),
+                    new XElement("AddItemGrabGo",
+                        new XElement("AddItemTransactionRequest",
+                            new XElement("plu",
+                                new XElement("upc", CodigoEscaneado),
+                                new XElement("cantidad", 1)
+                            )
+                        )
+                    )
+                );
+            }
+            catch (Exception e)
+            {
+                AppLog.Registrar("Error al construir el XML para GrabAndGo", e);
+                throw;
+            }
+
+            var respuesta = await EnviarXml(xml);
+
+            AddItemGrabGoResponse data;
+            try
+            {
+                var serializer = new XmlSerializer(typeof(AddItemGrabGoResponse));
+                using var reader = new StringReader(respuesta.ToString());
+                data = (AddItemGrabGoResponse)serializer.Deserialize(reader)!;
+
+            }
+            catch (Exception e)
+            {
+                AppLog.Registrar("Error al deserializar la respuesta de GrabAndGo", e);
+                throw;
+            }
+            return data;
+        }
+
     }
 }

@@ -24,69 +24,102 @@
         <Grid Margin="30">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
-                <!-- Header -->
-                <RowDefinition Height="Auto"/>
-                <!-- Input -->
-                <RowDefinition Height="Auto"/>
-                <!-- Mensaje -->
-                <RowDefinition Height="Auto"/>
-                <!-- Botón agregar (manual) -->
+                <!-- Header (X, siempre visible) -->
+                <RowDefinition Height="*"/>
+                <!-- Contenido: cambia según estado -->
             </Grid.RowDefinitions>
 
             <!-- Header con botón X -->
             <Grid Grid.Row="0" Margin="0,0,0,25">
                 <Button x:Name="BtnCerrar"
-                    Content="✕"
-                    Click="BtnCerrar_Click"
-                    HorizontalAlignment="Right"
-                    Width="64" Height="64"
-                    FontSize="26"
-                    Background="Transparent"
-                    BorderThickness="0"
-                    Cursor="Hand"/>
+                Content="✕"
+                Click="BtnCerrar_Click"
+                HorizontalAlignment="Right"
+                Width="64" Height="64"
+                FontSize="26"
+                Background="Transparent"
+                BorderThickness="0"
+                Cursor="Hand"/>
             </Grid>
-            <Grid Grid.Row="1" Margin="0,0,0,25">
+
+            <!-- ESTADO 1: Escaneando -->
+            <StackPanel x:Name="PanelEscaneo" Grid.Row="1">
                 <TextBlock Text="Escanear código"
-                           FontFamily="{StaticResource FreshDisplay}"
-                           Foreground="{StaticResource PrimarioBrush}"
+                       FontFamily="{StaticResource FreshDisplay}"
+                       Foreground="{StaticResource PrimarioBrush}"
                        FontSize="65" FontWeight="Bold"
-                       VerticalAlignment="Center"/>
-            </Grid>
-            <!-- Input manual -->
-            <TextBox x:Name="TxtCodigoManual"
-                 Grid.Row="2"
-                 FontSize="34"
-                 Height="90"
-           BorderThickness="2"
+                       Margin="0,0,0,25"/>
+
+                <TextBox x:Name="TxtCodigoManual"
+                     FontSize="34"
+                     Height="90"
+                     BorderThickness="2"
                      FontFamily="{StaticResource FreshDisplay}"
                      BorderBrush="{StaticResource PrimarioBrush}"
-                 VerticalContentAlignment="Center"
-                 Padding="15,0"
-                 KeyDown="TxtCodigoManual_KeyDown"
-                 Margin="0,0,0,25"/>
+                     VerticalContentAlignment="Center"
+                     Padding="15,0"
+                     KeyDown="TxtCodigoManual_KeyDown"
+                     Margin="0,0,0,25"/>
 
-            <!-- Área de mensaje (éxito / no encontrado) -->
-            <Border Grid.Row="3"
-                Background="{Binding MensajeColorFondo}"
-                CornerRadius="10"
-                Padding="20"
-                VerticalAlignment="Top">
-                <TextBlock x:Name="TxtMensaje"
-                       Text="{Binding Mensaje}"
-                       FontFamily="{StaticResource FreshDisplayLight}"
-                       FontSize="40"
+                <Border Background="{Binding MensajeColorFondo}"
+                    CornerRadius="10"
+                    Padding="20"
+                    VerticalAlignment="Top">
+                    <TextBlock x:Name="TxtMensaje"
+                           Text="{Binding Mensaje}"
+                           FontFamily="{StaticResource FreshDisplayLight}"
+                           FontSize="40"
+                           TextWrapping="Wrap"
+                           HorizontalAlignment="Center"/>
+                </Border>
+            </StackPanel>
+
+            <!-- ESTADO 2: Confirmar producto encontrado -->
+            <StackPanel x:Name="PanelConfirmacion" Grid.Row="1" Visibility="Collapsed">
+                <TextBlock x:Name="TxtProductoNombre"
+                       FontFamily="{StaticResource FreshDisplay}"
+                       Foreground="{StaticResource PrimarioBrush}"
+                       FontSize="50" FontWeight="Bold"
                        TextWrapping="Wrap"
-                       HorizontalAlignment="Center"/>
-            </Border>
+                       TextAlignment="Center"
+                       Margin="0,0,0,15"/>
 
-            <!-- Botón para confirmar entrada manual -->
-            <!--<Button x:Name="BtnAgregarManual"
-                Grid.Row="3"
-                Content="Agregar"
-                Click="BtnAgregarManual_Click"
-                Height="80"
-                FontSize="28"
-                Margin="0,25,0,0"/>-->
+                <TextBlock x:Name="TxtProductoPrecio"
+                       FontFamily="{StaticResource FreshDisplayLight}"
+                       FontSize="38"
+                       TextAlignment="Center"
+                       Margin="0,0,0,30"/>
+
+                <TextBlock Text="¿Deseas agregar el producto al carrito?"
+                       HorizontalAlignment="Stretch"
+                       TextAlignment="Center"
+                       FontFamily="{StaticResource FreshDisplayLight}"
+                       FontSize="36"
+                       Margin="0,0,0,10"/>
+
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Button Grid.Column="0" x:Name="BtnCancelarAgregar"
+                        Content="Cancelar"
+                        Style="{StaticResource BotonContorno}"
+                        FontFamily="{StaticResource FreshDisplay}"
+                        Click="BtnCancelarAgregar_Click"
+                        Height="80"
+                        FontSize="28"
+                        Margin="20,25"/>
+                    <Button Grid.Column="1" x:Name="BtnAgregarManual"
+                        Content="Agregar"
+                        Style="{StaticResource BotonPrimario}"
+                        FontFamily="{StaticResource FreshDisplay}"
+                        Click="BtnAgregarManual_Click"
+                        Height="80"
+                        FontSize="28"
+                        Margin="20,25"/>
+                </Grid>
+            </StackPanel>
         </Grid>
     </Border>
 </Window>

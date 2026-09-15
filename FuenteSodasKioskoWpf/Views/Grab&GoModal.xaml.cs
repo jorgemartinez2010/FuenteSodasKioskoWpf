@@ -1,4 +1,6 @@
 ﻿using FuenteSodasKioskoWpf.Models;
+using FuenteSodasKioskoWpf.Models.Response;
+using FuenteSodasKioskoWpf.Services;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -20,41 +22,77 @@ namespace FuenteSodasKioskoWpf.Views
     /// </summary>
     public partial class Grab_GoModal : Window
     {
-        private readonly Func<string, Task<Producto?>> _buscarProducto;
+        private readonly Func<string, Task<AddItemGrabGoResponse?>> _buscarProducto;
+        private CartService _cartService;
+
         public string? CodigoIngresado { get; private set; }
-        public Producto? ProductoEncontrado { get; private set; }
-        public Grab_GoModal(Func<string, Task<Producto?>> buscarProducto)
+        public AddItemGrabGoResponse? ProductoEncontrado { get; private set; }
+        public Producto? Producto { get; private set; }
+        public Grab_GoModal(Func<string, Task<AddItemGrabGoResponse?>> buscarProducto, CartService cartService)
         {
             InitializeComponent();
             _buscarProducto = buscarProducto;
+            _cartService = cartService;
             Loaded += (s, e) => TxtCodigoManual.Focus();
-
         }
 
         private async void TxtCodigoManual_KeyDown(object sender, KeyEventArgs e)
         {
             if (e.Key != Key.Enter) return;
-            TxtMensaje.Text = string.Empty; // limpiar mensaje previo
+
             var codigo = TxtCodigoManual.Text.Trim();
             if (string.IsNullOrEmpty(codigo)) return;
 
             var producto = await _buscarProducto(codigo);
-            //producto = null;
+
             if (producto != null)
             {
-                CodigoIngresado = codigo;
-                ProductoEncontrado = producto;
-                TxtMensaje.Text = $"Producto agregado correctamente.";
-                await Task.Delay(1500);
-                DialogResult = true;
-                Close();
+                Producto = new Producto{
+                    Upc = producto.AddItemResult.UPC,
+                    Description = producto.AddItemResult.Descripcion,
+                    NormalPrice = producto.AddItemResult.TransactionTotals.Total
+                };
+                MostrarConfirmacion(producto);
             }
             else
             {
-                TxtMensaje.Text = "Producto no encontrado, intenta de nuevo.";
+                TxtMensaje.Text = "Producto no encontrado, intenta de nuevo";
                 TxtCodigoManual.Clear();
-                TxtCodigoManual.Focus(); // listo para el siguiente escaneo/intento
+                TxtCodigoManual.Focus();
             }
+        }
+
+        private void MostrarConfirmacion(AddItemGrabGoResponse producto)
+        {
+            TxtProductoNombre.Text = producto.AddItemResult.Descripcion;
+            TxtProductoPrecio.Text = producto.AddItemResult.TransactionTotals.Total.ToString("C");
+
+            PanelEscaneo.Visibility = Visibility.Collapsed;
+            PanelConfirmacion.Visibility = Visibility.Visible;
+        }
+
+        private void BtnCancelarAgregar_Click(object sender, RoutedEventArgs e)
+        {
+            // Regresa al estado de escaneo para intentar otro código
+            PanelConfirmacion.Visibility = Visibility.Collapsed;
+            PanelEscaneo.Visibility = Visibility.Visible;
+            TxtCodigoManual.Clear();
+            TxtCodigoManual.Focus();
+        }
+
+        private void BtnAgregarManual_Click(object sender, RoutedEventArgs e)
+        {
+            if (Producto != null)
+            {
+                _cartService.Agregar(new LineaPedido
+                {
+                    Upc = Producto.Upc,
+                    Descripcion = Producto.Description,
+                    PrecioBase = Producto.NormalPrice
+                });
+            }
+            DialogResult = true;
+            Close();
         }
 
         private void BtnCerrar_Click(object sender, RoutedEventArgs e)
@@ -62,14 +100,5 @@ namespace FuenteSodasKioskoWpf.Views
             DialogResult = false;
             Close();
         }
-
-        private void BtnAgregarManual_Click(object sender, RoutedEventArgs e)
-        {
-            CodigoIngresado = TxtCodigoManual.Text;
-            DialogResult = true; // cierra automáticamente el ShowDialog()
-            Close();
-        }
-
-
     }
 }

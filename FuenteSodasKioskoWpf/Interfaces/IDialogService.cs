@@ -1,4 +1,5 @@
 ﻿using FuenteSodasKioskoWpf.Models;
+using FuenteSodasKioskoWpf.Models.Response;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -9,7 +10,7 @@ namespace FuenteSodasKioskoWpf.Interfaces
 {
     public interface IDialogService
     {
-        Task<Producto?> MostrarEscaneoManualAsync();
+        Task<AddItemGrabGoResponse?> MostrarEscaneoManualAsync();
 
     }
 }

@@ -1,4 +1,5 @@
 ﻿using FuenteSodasKioskoWpf.Models;
+using FuenteSodasKioskoWpf.Models.Response;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -9,6 +10,6 @@ namespace FuenteSodasKioskoWpf.Interfaces
 {
     public interface IBuscadorProductoPorCodigo
     {
-        Task<Producto?> BuscarAsync(string codigo);
+        Task<AddItemGrabGoResponse?> BuscarAsync(string codigo);
     }
 }
