@@ -24,7 +24,7 @@ public static class AppLog
             Directory.CreateDirectory(Path.GetDirectoryName(RutaLog)!);
             var sb = new StringBuilder();
             sb.AppendLine("=======================================");
-            sb.AppendLine($"Version: V3.4.0");
+            sb.AppendLine($"Version: V3.4.1");
             sb.AppendLine($"Fecha:    {DateTime.Now:yyyy-MM-dd HH:mm:ss}");
             sb.AppendLine($"Contexto: {contexto}");
             sb.AppendLine(ex.ToString());
@@ -40,7 +40,7 @@ public static class AppLog
             Directory.CreateDirectory(Path.GetDirectoryName(RutaLog)!);
             var sb = new StringBuilder();
             sb.AppendLine("=======================================");
-            sb.AppendLine($"Version: V3.4.0");
+            sb.AppendLine($"Version: V3.4.1");
             sb.AppendLine($"Fecha:    {DateTime.Now:yyyy-MM-dd HH:mm:ss}");
             sb.AppendLine($"Contexto: {contexto}");
             sb.AppendLine(mensaje);
