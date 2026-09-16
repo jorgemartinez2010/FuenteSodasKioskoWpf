@@ -103,6 +103,7 @@ public partial class MenuViewModel : BaseViewModel
         var opciones = _posSettings.CategoriasParaMostrar.Split(',');
         if (result.IsSuccess)
         {
+            Categorias.Clear();
             foreach (var CategoriasSeleccionadas in result.Data)
             {
                 if (opciones.Contains(CategoriasSeleccionadas.BTransKey))
